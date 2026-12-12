@@ -114,6 +114,41 @@ h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color
 .regla-durada { padding: 0.3rem 0.6rem; background: var(--verd-blau); color: #fff; }
 .regla-punts { padding: 0.3rem 0.6rem; background: var(--ambre-clar); }
 
+/* ---------- Filtres de la partida ---------- */
+.filtres {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.8rem 1rem;
+  margin: 0 0 1.6rem;
+  padding: 1.1rem;
+  border-radius: var(--radi);
+  background: var(--indi-clar);
+  text-align: left;
+}
+.filtres h2 { grid-column: 1 / -1; font-size: 1rem; color: var(--indi); }
+.filtres label { display: grid; gap: 0.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gris); }
+.filtres select {
+  min-height: 2.6rem;
+  padding: 0.4rem 0.6rem;
+  border: 2px solid var(--linia);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 400;
+}
+.filtres select:focus { border-color: var(--indi); outline: none; }
+.filtres .avis-filtres {
+  max-width: none;
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  border-radius: 9px;
+  background: var(--corall-clar);
+  color: #9b2c26;
+  font-weight: 600;
+}
+
 /* ---------- Botons ---------- */
 .boto {
   display: inline-flex;

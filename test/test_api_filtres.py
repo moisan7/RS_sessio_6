@@ -23,7 +23,7 @@ def test_gs_28_llista_els_filtres_del_cataleg(client):
 
 
 def test_gs_28_les_llistes_no_tenen_repeticions_i_s_ordenen_sense_accents():
-    """RF-23: ordre alfabètic insensible a majúscules i accents, i dècades úniques."""
+    """RF-23: ordre alfabètic i repeticions insensibles a majúscules i accents."""
     cancons = [
         {"genere": "pop", "artista": "Émile", "any": 1989},
         {"genere": "Pop", "artista": "Zaz", "any": 1981},
@@ -33,7 +33,7 @@ def test_gs_28_les_llistes_no_tenen_repeticions_i_s_ordenen_sense_accents():
 
     opcions = joc.opcions_de_filtres(cancons)
 
-    assert opcions["generes"] == ["Funk", "Pop", "pop"]
+    assert opcions["generes"] == ["Funk", "pop"]
     assert opcions["artistes"] == ["Ana", "Émile", "Zaz"]
     assert opcions["decades"] == [1980, 1990]
 

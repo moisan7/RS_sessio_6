@@ -63,3 +63,36 @@ def test_la_pagina_no_depen_de_recursos_externs(pagina, client):
     for text in (pagina, css, js):
         assert not re.search(r'(src|href)="https?://', text)
         assert "url(http" not in text
+
+
+@pytest.mark.parametrize("selector", ["filtre-genere", "filtre-decada", "filtre-artista", "filtre-nivell"])
+def test_gs_34_la_pagina_d_inici_te_els_selectors_de_filtre(pagina, selector):
+    """GS-34 (RF-27): gènere, dècada, artista i nivell, tots amb l'opció de no filtrar."""
+    assert re.search(rf'<select id="{selector}"[^>]*>\s*<option value="">', pagina)
+
+
+def test_gs_34_els_selectors_van_abans_del_boto_nova_partida(pagina):
+    """GS-34 (RF-27): el jugador tria els filtres abans de començar."""
+    assert pagina.index('id="filtres"') < pagina.index('id="btn-nova-partida"')
+    for selector in ("filtre-genere", "filtre-decada", "filtre-artista", "filtre-nivell"):
+        assert pagina.index(f'id="{selector}"') < pagina.index('id="btn-nova-partida"')
+
+
+def test_gs_34_el_selector_de_nivell_ofereix_els_tres_nivells(pagina):
+    """GS-34 (RF-27): Recopilatori, Oient fidel i B-Sides amb el valor 1, 2 i 3."""
+    nivells = re.findall(r'<option value="(\d)">([^<]+)</option>', pagina)
+    assert nivells == [("1", "Recopilatori"), ("2", "Oient fidel"), ("3", "B-Sides")]
+
+
+def test_gs_34_hi_ha_una_area_per_a_l_avis_de_filtres_sense_coincidencies(pagina):
+    """GS-34 (RF-27): l'avís és un `role="alert"` que comença amagat."""
+    assert re.search(r'<p id="avis-filtres"[^>]*role="alert"[^>]*\bhidden\b', pagina)
+
+
+def test_gs_34_el_javascript_carrega_els_filtres_de_l_api(client):
+    """RF-27: joc.js demana `/api/filtres` i envia els filtres en crear la partida."""
+    js = client.get("/static/js/joc.js").get_data(as_text=True)
+
+    assert '"/api/filtres"' in js
+    assert 'enviarJson("/api/partides", filtres)' in js
+    assert "mostrarAvisFiltres(error.message)" in js

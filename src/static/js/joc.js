@@ -230,11 +230,56 @@ async function obrirPartida(partida) {
   await carregarAudio(partida.id);
 }
 
+/* ---------- Filtres de l'inici (RF-27) ---------- */
+
+const CAMPS_FILTRE = ["genere", "decada", "artista", "nivell"];
+
+function etiquetaDecada(decada) {
+  return decada < 2000 ? `Anys ${decada % 100}` : `Anys ${decada}`;
+}
+
+function afegirOpcions(select, opcions) {
+  for (const [valor, text] of opcions) select.append(new Option(text, valor));
+}
+
+/** Omple els selectors amb els valors del catàleg. */
+async function carregarFiltres() {
+  const filtres = await api("/api/filtres");
+  afegirOpcions($("filtre-genere"), filtres.generes.map((g) => [g, g]));
+  afegirOpcions($("filtre-decada"), filtres.decades.map((d) => [d, etiquetaDecada(d)]));
+  afegirOpcions($("filtre-artista"), filtres.artistes.map((a) => [a, a]));
+}
+
+/** Cos de `POST /api/partides` amb només els filtres que el jugador ha triat. */
+function filtresEscollits() {
+  const cos = {};
+  for (const camp of CAMPS_FILTRE) {
+    const valor = $(`filtre-${camp}`).value;
+    if (valor === "") continue;
+    const nom = camp === "nivell" ? "dificultat" : camp;
+    cos[nom] = ["decada", "nivell"].includes(camp) ? Number(valor) : valor;
+  }
+  return cos;
+}
+
+function mostrarAvisFiltres(missatge) {
+  const avis = $("avis-filtres");
+  avis.textContent = missatge ?? "";
+  avis.hidden = !missatge;
+}
+
 /** Crea una partida; només reprodueix el fragment si l'ha demanat un gest del jugador. */
-function novaPartida({ reproduirAlInici = true } = {}) {
+function novaPartida({ reproduirAlInici = true, filtres = {} } = {}) {
   return ambOcupat(async () => {
     estat.context ??= new AudioContext();
-    const creada = await api("/api/partides", { method: "POST" });
+    mostrarAvisFiltres(null);
+    let creada;
+    try {
+      creada = await enviarJson("/api/partides", filtres);
+    } catch (error) {
+      mostrarAvisFiltres(error.message); // p. ex. cap cançó coincideix amb els filtres
+      return;
+    }
     await obrirPartida(await api(`/api/partides/${creada.id}`));
     if (reproduirAlInici) await reproduir();
     else $("estat-audio").textContent = "Prem ▶ per escoltar el primer segon.";
@@ -265,7 +310,9 @@ const cercador = crearCercador({
   },
 });
 
-$("btn-nova-partida").addEventListener("click", () => novaPartida());
+$("btn-nova-partida").addEventListener("click", () =>
+  novaPartida({ filtres: filtresEscollits() }),
+);
 $("btn-reproduir").addEventListener("click", () => (estat.font ? aturar() : reproduir()));
 $("btn-enviar").addEventListener("click", enviar);
 $("btn-saltar").addEventListener("click", saltar);
@@ -273,6 +320,8 @@ $("cerca").addEventListener("keydown", (event) => {
   // El cercador ja consumeix l'Enter que escull un suggeriment.
   if (event.key === "Enter" && !event.defaultPrevented && estat.cancoEscollida) enviar();
 });
+
+carregarFiltres().catch((error) => mostrarAvisFiltres(error.message));
 
 if (new URLSearchParams(location.search).has("nova")) {
   // Ve del botó «Nova cançó» de la pantalla de resultat (RF-19).

@@ -32,6 +32,6 @@ Objectiu: Permetre triar el tipus de cançons de la partida (gènere, dècada, a
 - [x] Tasca 2.3: Aplicar els filtres a `POST /api/partides` i guardar-los a la partida, amb errors 409 i 400, i tests. — Req: RF-20, RF-21, RF-22, RNF-03, GS-24, GS-25, GS-26, GS-27 — Depèn de: 2.1, 2.2
 - [x] Tasca 2.4: Implementar `GET /api/filtres`, amb tests. — Req: RF-23, GS-28 — Depèn de: 2.1
 - [x] Tasca 2.5: Implementar `POST /api/partides/<id>/pistes` (cost, repetició, bloqueig de l'artista), ampliar `GET /api/partides/<id>` amb `filtres`, `pistes` i `pistes_disponibles`, i la puntuació amb pistes, amb tests. — Req: RF-13, RF-14, RF-15, RF-16, RF-24, RF-25, RF-26, RNF-05, GS-29, GS-30, GS-31, GS-32, GS-33 — Depèn de: 2.2, 2.3
-- [ ] Tasca 2.6: Crear els selectors de filtres a la pàgina d'inici (plantilla, CSS i `joc.js`), amb avís de filtres sense coincidències i tests de plantilla. — Req: RF-27, GS-34 — Depèn de: 2.3, 2.4
+- [x] Tasca 2.6: Crear els selectors de filtres a la pàgina d'inici (plantilla, CSS i `joc.js`), amb avís de filtres sense coincidències i tests de plantilla. — Req: RF-27, GS-34 — Depèn de: 2.3, 2.4
 - [ ] Tasca 2.7: Crear els botons de pista a la pantalla de joc i mostrar les pistes usades a la pantalla de resultat, amb tests de plantilla. — Req: RF-28, RF-19, GS-35, GS-36 — Depèn de: 2.5, 2.6
 - [ ] Tasca 2.8: Completar els tests d'integració GS-24..GS-37, executar la regressió completa i l'auditoria de traçabilitat. — Req: GS-01..GS-37, RNF-01..RNF-07 — Depèn de: 2.7

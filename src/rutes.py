@@ -266,6 +266,7 @@ def inici():
         "inici.html",
         durades=[joc.durada_fragment(n) for n in intents],
         punts=[joc.punts_intent(n) for n in intents],
+        nivells=joc.NIVELLS.items(),
     )
 
 

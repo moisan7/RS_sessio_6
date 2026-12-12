@@ -199,10 +199,17 @@ def opcions_de_filtres(cancons):
     """Llistes de filtres disponibles per a un catàleg (RF-23).
 
     Retorna els gèneres, les dècades (any d'inici) i els artistes presents,
-    sense repeticions i ordenats sense distingir majúscules ni accents, més
-    els tres nivells de dificultat.
+    sense repeticions (`Pop` i `pop` compten com un de sol, i es conserva la
+    primera grafia) i ordenats sense distingir majúscules ni accents, més els
+    tres nivells de dificultat.
     """
-    ordenar = lambda valors: sorted(set(valors), key=normalitzar_text)
+
+    def ordenar(valors):
+        unics = {}
+        for valor in valors:
+            unics.setdefault(normalitzar_text(valor), valor)
+        return [unics[clau] for clau in sorted(unics)]
+
     return {
         "generes": ordenar(canco["genere"] for canco in cancons),
         "decades": sorted({canco["any"] // 10 * 10 for canco in cancons}),

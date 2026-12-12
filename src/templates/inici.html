@@ -17,6 +17,28 @@
         <li><span class="regla-durada">{{ durada }} s</span><span class="regla-punts">{{ punts[loop.index0] }}</span></li>
       {% endfor %}
     </ul>
+    {# Filtres de la partida (RF-27): els selectors s'omplen amb GET /api/filtres. #}
+    <form id="filtres" class="filtres" autocomplete="off">
+      <h2>Tria el teu repte</h2>
+      <label>Gènere
+        <select id="filtre-genere" name="genere"><option value="">Tots</option></select>
+      </label>
+      <label>Dècada
+        <select id="filtre-decada" name="decada"><option value="">Totes</option></select>
+      </label>
+      <label>Artista
+        <select id="filtre-artista" name="artista"><option value="">Tots</option></select>
+      </label>
+      <label>Nivell
+        <select id="filtre-nivell" name="dificultat">
+          <option value="">Qualsevol</option>
+          {% for nivell, nom in nivells %}
+            <option value="{{ nivell }}">{{ nom }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <p id="avis-filtres" class="avis-filtres" role="alert" hidden></p>
+    </form>
     <button type="button" id="btn-nova-partida" class="boto boto-principal">
       <svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z" fill="currentColor"/></svg>
       Nova partida
