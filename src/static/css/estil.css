@@ -149,6 +149,31 @@ h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color
   font-weight: 600;
 }
 
+/* ---------- Modes de joc ---------- */
+.modes {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  border: 0;
+}
+.modes legend { padding: 0; margin-bottom: 0.4rem; font-size: 0.8rem; font-weight: 700; color: var(--gris); }
+.mode {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 9px;
+  background: #fff;
+  font-weight: 400 !important;
+  color: var(--tinta) !important;
+  cursor: pointer;
+}
+.mode input { width: 1.1rem; height: 1.1rem; margin-top: 0.15rem; accent-color: var(--indi); }
+.mode strong { display: block; font-size: 0.9rem; }
+.mode span { font-size: 0.8rem; color: var(--gris); }
+
 /* ---------- Botons ---------- */
 .boto {
   display: inline-flex;

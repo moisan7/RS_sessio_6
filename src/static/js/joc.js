@@ -260,6 +260,7 @@ async function obrirPartida(partida) {
 /* ---------- Filtres de l'inici (RF-27) ---------- */
 
 const CAMPS_FILTRE = ["genere", "decada", "artista", "nivell"];
+const MODES = { "mode-aleatori": "fragment_aleatori", "mode-rewind": "rewind" };
 
 function etiquetaDecada(decada) {
   return decada < 2000 ? `Anys ${decada % 100}` : `Anys ${decada}`;
@@ -277,9 +278,12 @@ async function carregarFiltres() {
   afegirOpcions($("filtre-artista"), filtres.artistes.map((a) => [a, a]));
 }
 
-/** Cos de `POST /api/partides` amb només els filtres que el jugador ha triat. */
-function filtresEscollits() {
+/** Cos de `POST /api/partides` amb només els filtres i modes que el jugador ha triat. */
+function opcionsEscollides() {
   const cos = {};
+  for (const [casella, mode] of Object.entries(MODES)) {
+    if ($(casella).checked) cos[mode] = true;
+  }
   for (const camp of CAMPS_FILTRE) {
     const valor = $(`filtre-${camp}`).value;
     if (valor === "") continue;
@@ -296,13 +300,13 @@ function mostrarAvisFiltres(missatge) {
 }
 
 /** Crea una partida; només reprodueix el fragment si l'ha demanat un gest del jugador. */
-function novaPartida({ reproduirAlInici = true, filtres = {} } = {}) {
+function novaPartida({ reproduirAlInici = true, opcions = {} } = {}) {
   return ambOcupat(async () => {
     estat.context ??= new AudioContext();
     mostrarAvisFiltres(null);
     let creada;
     try {
-      creada = await enviarJson("/api/partides", filtres);
+      creada = await enviarJson("/api/partides", opcions);
     } catch (error) {
       mostrarAvisFiltres(error.message); // p. ex. cap cançó coincideix amb els filtres
       return;
@@ -338,7 +342,7 @@ const cercador = crearCercador({
 });
 
 $("btn-nova-partida").addEventListener("click", () =>
-  novaPartida({ filtres: filtresEscollits() }),
+  novaPartida({ opcions: opcionsEscollides() }),
 );
 $("btn-reproduir").addEventListener("click", () => (estat.font ? aturar() : reproduir()));
 $("btn-enviar").addEventListener("click", enviar);

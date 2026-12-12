@@ -94,7 +94,7 @@ def test_gs_34_el_javascript_carrega_els_filtres_de_l_api(client):
     js = client.get("/static/js/joc.js").get_data(as_text=True)
 
     assert '"/api/filtres"' in js
-    assert 'enviarJson("/api/partides", filtres)' in js
+    assert 'enviarJson("/api/partides", opcions)' in js
     assert "mostrarAvisFiltres(error.message)" in js
 
 
@@ -123,3 +123,32 @@ def test_gs_35_el_javascript_demana_la_pista_i_pinta_l_estat(client):
     assert "/pistes`, { tipus }" in js
     assert "pistes_disponibles.includes" in js
     assert "boto.disabled = !disponible" in js
+
+
+@pytest.mark.parametrize(
+    "identificador, nom, text",
+    [("mode-aleatori", "fragment_aleatori", "Fragment aleatori"), ("mode-rewind", "rewind", "Rewind")],
+)
+def test_gs_43_la_pagina_d_inici_te_les_caselles_de_mode_desmarcades(pagina, identificador, nom, text):
+    """GS-43 (RF-33): «Fragment aleatori» i «Rewind», sense cap atribut `checked`."""
+    casella = re.search(rf'<input type="checkbox" id="{identificador}" name="{nom}"([^>]*)>', pagina)
+
+    assert casella is not None
+    assert "checked" not in casella.group(1)
+    assert text in pagina
+
+
+def test_gs_43_les_caselles_van_abans_del_boto_nova_partida(pagina):
+    """GS-43 (RF-33): el jugador tria els modes abans de començar."""
+    inici = pagina.index('id="btn-nova-partida"')
+    assert pagina.index('id="mode-aleatori"') < inici
+    assert pagina.index('id="mode-rewind"') < inici
+
+
+def test_gs_43_el_javascript_envia_els_modes_marcats(client):
+    """RF-33: joc.js afegeix `fragment_aleatori` i `rewind` al cos de creació només si estan marcats."""
+    js = client.get("/static/js/joc.js").get_data(as_text=True)
+
+    assert '"mode-aleatori": "fragment_aleatori"' in js
+    assert '"mode-rewind": "rewind"' in js
+    assert "if ($(casella).checked) cos[mode] = true;" in js

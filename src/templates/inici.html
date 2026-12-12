@@ -37,6 +37,17 @@
           {% endfor %}
         </select>
       </label>
+      <fieldset class="modes">
+        <legend>Modes de joc</legend>
+        <label class="mode">
+          <input type="checkbox" id="mode-aleatori" name="fragment_aleatori">
+          <span><strong>Fragment aleatori</strong> El fragment no comença al principi de la cançó.</span>
+        </label>
+        <label class="mode">
+          <input type="checkbox" id="mode-rewind" name="rewind">
+          <span><strong>Rewind</strong> El fragment se sent al revés.</span>
+        </label>
+      </fieldset>
       <p id="avis-filtres" class="avis-filtres" role="alert" hidden></p>
     </form>
     <button type="button" id="btn-nova-partida" class="boto boto-principal">
