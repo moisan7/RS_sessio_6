@@ -6,7 +6,7 @@
 | v1.0 | Iteració 1 (MVP) | US-01..US-07; RF-01..RF-19 (catàleg amb àudio MP3 i M4A, partida, fragments d'àudio, cercador, intents, puntuació, pantalles); RNF-01..RNF-06; GS-01..GS-23; model de dades i diagrames de seqüència i d'estats. | completada |
 | v2.0 | Iteració 2 | US-08..US-10; RF-20..RF-28 (filtres per gènere, dècada, artista i nivell, pistes de pagament); RNF-07; GS-24..GS-37; RF-13, RF-14, RF-16, RF-19 i RNF-05 ampliats; `PistaUsada` al model de dades i seqüència de les pistes. | completada |
 | v3.0 | Iteració 3 | US-11, US-12; RF-29..RF-34 (fragment aleatori i mode Rewind); RNF-07 ampliat; GS-38..GS-45; atributs de mode a `Partida` i seqüència de reproducció del fragment. | completada |
-| v3.1 | Iteració 4 | US-13; RF-35 (cançons amb diversos gèneres, per a un catàleg real); RF-20 i RF-23 ampliats; GS-46, GS-47. | completada |
+| v3.1 | Iteració 4 | US-13; RF-35 (cançons amb diversos gèneres, per a un catàleg real); RF-20, RF-23 i RF-19 ampliats («Nova cançó» manté filtres i modes); GS-46..GS-48. | completada |
 
 ## 1. Visió General
 Song in a Second és una aplicació web de tipus quiz musical: el jugador ha d'endevinar una cançó escoltant-ne inicialment només 1 segon. Disposa de 5 intents i, a cada error o torn saltat, la durada del fragment es duplica (1 s, 2 s, 4 s, 8 s i 16 s). La puntuació depèn de l'intent en què s'encerta. Les cançons són fitxers d'àudio (MP3 o M4A) emmagatzemats localment; les seves dades es guarden en una base de dades SQLite3.
@@ -219,7 +219,7 @@ En aquest apartat, «el sistema» és Song in a Second. Els requisits es redacte
 
 ### 4.5 Requisits funcionals: interfície d'usuari
 - RF-18 [v1.0]: El sistema ha de mostrar a la pàgina d'inici (`GET /`) un botó «Nova partida» i, un cop creada la partida, una pantalla de joc que ha de contenir el reproductor amb una línia de temps de 5 segments (1, 2, 4, 8 i 16 s), l'indicador d'intent actual de la forma `Intent N / 5`, l'historial d'intents, un camp de cerca amb la llista de suggeriments i els botons «Saltar» i «Enviar».
-- RF-19 [v1.0, ampliat a la v2.0]: Quan la partida acaba, el sistema ha de mostrar una pantalla de resultat amb el missatge `Correcte!` o `Partida perduda`, el títol, l'artista, l'àlbum i l'any de la cançó solució, la puntuació obtinguda i un botó «Nova cançó»; si el jugador ha demanat pistes, també el nombre de pistes usades i els punts que li han costat.
+- RF-19 [v1.0, ampliat a la v2.0 i a la v3.1]: Quan la partida acaba, el sistema ha de mostrar una pantalla de resultat amb el missatge `Correcte!` o `Partida perduda`, el títol, l'artista, l'àlbum i l'any de la cançó solució, la puntuació obtinguda i un botó «Nova cançó» que crea una nova partida amb els mateixos filtres i modes que l'anterior; si el jugador ha demanat pistes, també el nombre de pistes usades i els punts que li han costat.
 
 - RF-33 [v3.0]: El sistema ha de mostrar a la pàgina d'inici dues caselles, «Fragment aleatori» i «Rewind», desmarcades per defecte, i enviar-ne l'estat en crear la partida.
 - RF-34 [v3.0]: El sistema ha de reproduir, en una partida amb el fragment aleatori, el fragment que comença a `desplacament · màx(0, durada total − 16)` segons (de manera que el fragment de 16 s sempre càpiga dins de la cançó) i, en una partida amb Rewind, el fragment invertit; ha de mostrar a la pantalla de joc una etiqueta per a cada mode actiu.
@@ -638,6 +638,12 @@ Convencions: «el catàleg conté» significa que la taula de cançons té aques
   quan el jugador envia `GET /api/filtres`
   aleshores el sistema retorna `generes` `["Acid Jazz", "Funk", "Rock", "Soul"]`, sense cap gènere compost.
 
+- GS-48 [v3.1]: «Nova cançó» manté els filtres i els modes (verifica RF-19, RF-20, RF-29)
+  Atès que el jugador ha començat una partida amb el filtre d'artista 'The Beatles' i el mode Rewind i l'ha acabada
+  quan prem «Nova cançó» a la pantalla de resultat
+  aleshores el sistema crea una partida amb el filtre d'artista 'The Beatles' i el mode Rewind
+  i la cançó solució de la nova partida és d'aquest artista.
+
 ## 6. Glossari
 - **Cançó solució**: cançó que el jugador ha d'endevinar en una partida; la tria el sistema aleatòriament en crear-la.
 - **Partida en curs**: partida amb estat `en_curs`; admet respostes i salts.
@@ -665,7 +671,7 @@ Convencions: «el catàleg conté» significa que la taula de cançons té aques
 | US-05 | RF-11, RF-12 | GS-08, GS-09 | 1.6 |
 | US-06 | RF-16, RF-19 | GS-12, GS-13, GS-19 | 1.4, 1.9 |
 | US-07 | RF-01, RF-02, RF-03, RF-04 | GS-16, GS-17, GS-20 | 1.1, 1.2 |
-| US-08 | RF-20, RF-21, RF-22, RF-23, RF-27 | GS-24, GS-26, GS-27, GS-28, GS-34 | 2.2, 2.3, 2.4, 2.6 |
+| US-08 | RF-20, RF-21, RF-22, RF-23, RF-27, RF-19 | GS-24, GS-26, GS-27, GS-28, GS-34, GS-48 | 2.2, 2.3, 2.4, 2.6, 4.5 |
 | US-09 | RF-20, RF-23 | GS-25, GS-28 | 2.2, 2.3, 2.4 |
 | US-10 | RF-13, RF-24, RF-25, RF-26, RF-28, RF-19 | GS-29, GS-30, GS-31, GS-32, GS-33, GS-35, GS-36 | 2.2, 2.5, 2.7 |
 | US-11 | RF-29, RF-30, RF-31, RF-32, RF-33, RF-34 | GS-38, GS-39, GS-40, GS-41, GS-42, GS-43, GS-44 | 3.2, 3.3, 3.4, 3.5 |
