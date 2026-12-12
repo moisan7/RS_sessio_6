@@ -83,6 +83,24 @@ def intents_de_partida(connexio, partida_id):
     ).fetchall()
 
 
+def desar_intent(connexio, partida_id, numero, canco_resposta_id, correcte, estat, punts):
+    """Registra un intent i actualitza l'estat de la partida en una transacció.
+
+    Un salt s'indica amb `canco_resposta_id` igual a None (RF-09..RF-12).
+    """
+    tipus = "salt" if canco_resposta_id is None else "resposta"
+    with connexio:
+        connexio.execute(
+            "INSERT INTO intent (partida_id, numero, tipus, canco_resposta_id, correcte) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (partida_id, numero, tipus, canco_resposta_id, int(correcte)),
+        )
+        connexio.execute(
+            "UPDATE partida SET estat = ?, punts = ? WHERE id = ?",
+            (estat, punts, partida_id),
+        )
+
+
 def inicialitzar(ruta=RUTA_BD):
     """Crea la carpeta i el fitxer de la base de dades si no existeixen (RNF-02).
 

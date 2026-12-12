@@ -6,7 +6,7 @@ Aquest mòdul només tradueix HTTP; les regles són a `joc.py` i l'SQL a `db.py`
 from datetime import datetime
 from pathlib import Path
 
-from flask import Blueprint, current_app, g, jsonify, send_from_directory
+from flask import Blueprint, current_app, g, jsonify, request, send_from_directory
 
 import db
 import joc
@@ -123,3 +123,59 @@ def audio_partida(partida_id):
     # Flask hi afegeix `Content-Disposition: filename=...`, que delataria la cançó.
     resposta.headers.pop("Content-Disposition", None)
     return resposta
+
+
+def partida_en_curs(partida_id):
+    """Retorna la partida si és en curs; si no, llança 404 o 409 (RF-14, RF-15)."""
+    partida = partida_o_404(partida_id)
+    if partida["estat"] != joc.ESTAT_EN_CURS:
+        raise ErrorJoc("Error: la partida ja ha acabat.", 409)
+    return partida
+
+
+def registrar_intent(partida, resposta_id):
+    """Avalua un intent (resposta o salt) i desa el resultat (RF-09..RF-12).
+
+    `resposta_id` és l'ID de la cançó enviada o None si és un salt.
+    Retorna el cos JSON comú a les respostes de `intents` i `salts`.
+    """
+    if resposta_id is not None and db.obtenir_canco(connexio(), resposta_id) is None:
+        raise ErrorJoc(f"Error: no existeix cap cançó amb ID {resposta_id}.", 400)
+
+    consumits = len(db.intents_de_partida(connexio(), partida["id"]))
+    resultat = joc.avaluar_intent(partida["canco_id"], resposta_id, consumits)
+    db.desar_intent(
+        connexio(), partida["id"], consumits + 1, resposta_id,
+        resultat.correcte, resultat.estat, resultat.punts,
+    )
+
+    cos = {
+        "estat": resultat.estat,
+        "intents_restants": resultat.intents_restants,
+        "durada_actual": resultat.durada_actual,
+        "punts": resultat.punts,
+    }
+    if resultat.estat != joc.ESTAT_EN_CURS:
+        solucio = db.obtenir_canco(connexio(), partida["canco_id"])
+        cos["canco"] = serialitzar_canco(solucio)
+    return cos
+
+
+@bp.post("/api/partides/<int:partida_id>/intents")
+def enviar_intent(partida_id):
+    """Rep la cançó que el jugador proposa com a resposta (RF-09, RF-10, RF-17)."""
+    partida = partida_en_curs(partida_id)
+
+    cos_peticio = request.get_json(silent=True)
+    canco_id = cos_peticio.get("canco_id") if isinstance(cos_peticio, dict) else None
+    if isinstance(canco_id, bool) or not isinstance(canco_id, int):
+        raise ErrorJoc("Error: cal indicar el canco_id (enter).", 400)
+
+    cos = registrar_intent(partida, canco_id)
+    return jsonify({"correcte": cos["estat"] == joc.ESTAT_GUANYADA, **cos})
+
+
+@bp.post("/api/partides/<int:partida_id>/salts")
+def saltar_torn(partida_id):
+    """Consumeix un intent sense resposta (RF-11)."""
+    return jsonify(registrar_intent(partida_en_curs(partida_id), None))
