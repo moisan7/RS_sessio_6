@@ -267,6 +267,7 @@ def inici():
         durades=[joc.durada_fragment(n) for n in intents],
         punts=[joc.punts_intent(n) for n in intents],
         nivells=joc.NIVELLS.items(),
+        cost_pista=joc.COST_PISTA,
     )
 
 
@@ -287,4 +288,6 @@ def resultat(partida_id):
         canco=db.obtenir_canco(connexio(), partida["canco_id"]),
         intents_fets=len(db.intents_de_partida(connexio(), partida_id)),
         max_intents=joc.MAX_INTENTS,
+        pistes_usades=len(db.pistes_de_partida(connexio(), partida_id)),
+        cost_pista=joc.COST_PISTA,
     )

@@ -74,6 +74,19 @@
       </div>
     </div>
 
+    {# Pistes (RF-28): cada una costa 100 punts i es pot demanar una sola vegada. #}
+    <div class="targeta pistes-targeta">
+      <h3>Pistes <span class="cost-pista">−{{ cost_pista }} punts cadascuna</span></h3>
+      <div class="botons-pista">
+        {% for tipus, etiqueta in [('any', 'Any'), ('album', 'Àlbum'), ('artista', 'Artista')] %}
+          <button type="button" id="btn-pista-{{ tipus }}" class="boto boto-pista" data-tipus="{{ tipus }}">
+            {{ etiqueta }} <span class="seguent">−{{ cost_pista }}</span>
+          </button>
+        {% endfor %}
+      </div>
+      <ul id="pistes-demanades" class="pistes-demanades" aria-live="polite"></ul>
+    </div>
+
     <div class="targeta historial-targeta">
       <h3>Els teus intents</h3>
       <ul id="historial" class="historial">

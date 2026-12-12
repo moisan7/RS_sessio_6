@@ -87,3 +87,26 @@ def test_una_partida_inexistent_porta_a_l_inici(client):
 
     assert resposta.status_code == 302
     assert resposta.headers["Location"] == "/"
+
+
+def test_gs_36_el_resultat_mostra_les_pistes_usades_i_el_seu_cost(app, client, nova_partida):
+    """GS-36 (RF-19): `Pistes usades: 2 (−200 punts)` en una partida guanyada amb 700 punts."""
+    partida_id = nova_partida(intents=[("resposta", 3)], estat="guanyada", punts=700)
+    connexio = db.connectar(app.config["BASE_DADES"])
+    db.desar_pista(connexio, partida_id, "any")
+    db.desar_pista(connexio, partida_id, "album")
+    connexio.close()
+
+    pagina = client.get(f"/resultat/{partida_id}").get_data(as_text=True)
+
+    assert "Pistes usades: 2 (−200 punts)" in pagina
+    assert "700 punts" in pagina
+
+
+def test_gs_36_sense_pistes_el_resultat_no_en_parla(client, nova_partida):
+    """RF-19: la línia de pistes només apareix si se n'ha demanat alguna."""
+    partida_id = nova_partida(estat="guanyada", punts=1000)
+
+    pagina = client.get(f"/resultat/{partida_id}").get_data(as_text=True)
+
+    assert "Pistes usades" not in pagina

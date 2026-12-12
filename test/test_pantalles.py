@@ -96,3 +96,30 @@ def test_gs_34_el_javascript_carrega_els_filtres_de_l_api(client):
     assert '"/api/filtres"' in js
     assert 'enviarJson("/api/partides", filtres)' in js
     assert "mostrarAvisFiltres(error.message)" in js
+
+
+@pytest.mark.parametrize("tipus, etiqueta", [("any", "Any"), ("album", "Àlbum"), ("artista", "Artista")])
+def test_gs_35_la_pantalla_de_joc_te_un_boto_per_pista_amb_el_seu_cost(pagina, tipus, etiqueta):
+    """GS-35 (RF-28): «Any», «Àlbum» i «Artista», cadascun amb −100."""
+    assert re.search(
+        rf'id="btn-pista-{tipus}"[^>]*data-tipus="{tipus}">\s*{etiqueta}\s*<span[^>]*>−100</span>', pagina
+    )
+
+
+def test_gs_35_hi_ha_una_area_per_a_les_pistes_demanades(pagina):
+    """GS-35 (RF-28): una llista que s'actualitza (`aria-live`) amb els valors revelats."""
+    assert re.search(r'<ul id="pistes-demanades"[^>]*aria-live="polite"', pagina)
+
+
+def test_gs_35_les_pistes_no_porten_cap_valor_de_la_solucio_a_la_pagina(pagina):
+    """RNF-05: la pàgina és estàtica; els valors venen de l'API només si es demanen."""
+    assert "Stayin" not in pagina and "1977" not in pagina
+
+
+def test_gs_35_el_javascript_demana_la_pista_i_pinta_l_estat(client):
+    """RF-28: joc.js envia el tipus a `/pistes` i deshabilita els botons no disponibles."""
+    js = client.get("/static/js/joc.js").get_data(as_text=True)
+
+    assert "/pistes`, { tipus }" in js
+    assert "pistes_disponibles.includes" in js
+    assert "boto.disabled = !disponible" in js

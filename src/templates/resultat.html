@@ -28,6 +28,10 @@
       {{ partida['punts'] }} punts
     </p>
 
+    {% if pistes_usades %}
+      <p class="resultat-detall" id="resultat-pistes">Pistes usades: {{ pistes_usades }} (−{{ pistes_usades * cost_pista }} punts)</p>
+    {% endif %}
+
     <audio controls preload="metadata" src="{{ url_for('joc.audio_partida', partida_id=partida['id']) }}">
       El teu navegador no admet l'element d'àudio.
     </audio>

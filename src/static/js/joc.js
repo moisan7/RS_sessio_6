@@ -86,6 +86,26 @@ function renderitzar(partida) {
     $("estat-audio").textContent = `Fragment de ${durada} s`;
   }
   renderitzarHistorial(partida.intents);
+  renderitzarPistes(partida);
+}
+
+const ETIQUETES_PISTA = { any: "Any", album: "Àlbum", artista: "Artista" };
+
+/** Mostra les pistes demanades i deshabilita els botons que ja no es poden usar (RF-28). */
+function renderitzarPistes(partida) {
+  document.querySelectorAll(".boto-pista").forEach((boto) => {
+    const disponible = partida.pistes_disponibles.includes(boto.dataset.tipus);
+    boto.disabled = !disponible;
+    const usada = partida.pistes.some((pista) => pista.tipus === boto.dataset.tipus);
+    boto.title = usada ? "Pista ja demanada" : disponible ? "" : "No disponible amb el filtre d'artista";
+  });
+  $("pistes-demanades").replaceChildren(
+    ...partida.pistes.map((pista) => {
+      const element = document.createElement("li");
+      element.textContent = `${ETIQUETES_PISTA[pista.tipus]}: ${pista.valor}`;
+      return element;
+    }),
+  );
 }
 
 function renderitzarHistorial(intents) {
@@ -208,6 +228,13 @@ function enviar() {
   });
 }
 
+function demanarPista(tipus) {
+  return ambOcupat(async () => {
+    await enviarJson(`/api/partides/${estat.partida.id}/pistes`, { tipus });
+    renderitzar(await api(`/api/partides/${estat.partida.id}`));
+  });
+}
+
 function saltar() {
   return ambOcupat(async () => {
     const resposta = await enviarJson(`/api/partides/${estat.partida.id}/salts`, {});
@@ -316,6 +343,9 @@ $("btn-nova-partida").addEventListener("click", () =>
 $("btn-reproduir").addEventListener("click", () => (estat.font ? aturar() : reproduir()));
 $("btn-enviar").addEventListener("click", enviar);
 $("btn-saltar").addEventListener("click", saltar);
+document.querySelectorAll(".boto-pista").forEach((boto) =>
+  boto.addEventListener("click", () => demanarPista(boto.dataset.tipus)),
+);
 $("cerca").addEventListener("keydown", (event) => {
   // El cercador ja consumeix l'Enter que escull un suggeriment.
   if (event.key === "Enter" && !event.defaultPrevented && estat.cancoEscollida) enviar();

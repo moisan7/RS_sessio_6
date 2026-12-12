@@ -234,6 +234,19 @@ h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color
 .etiquetes span { text-align: right; }
 .estat-audio { margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--gris); }
 
+/* ---------- Pistes ---------- */
+.cost-pista { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.botons-pista { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.6rem; }
+.boto-pista { flex: 1 1 6rem; min-height: 2.5rem; background: var(--ambre-clar); color: var(--tinta); }
+.pistes-demanades { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.7rem 0 0; padding: 0; list-style: none; }
+.pistes-demanades li {
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: var(--verd-blau-clar);
+  color: #0a6e6e;
+  font-weight: 600;
+}
+
 /* ---------- Historial ---------- */
 .historial { display: grid; gap: 0.4rem; margin: 0.6rem 0 0; padding: 0; list-style: none; }
 .historial li {
