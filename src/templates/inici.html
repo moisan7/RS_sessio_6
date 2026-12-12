@@ -59,7 +59,14 @@
   {# ---------- Pantalla de joc (RF-18) ---------- #}
   <section id="pantalla-joc" class="joc" hidden>
     <div class="targeta intents">
-      <h2 id="indicador-intent">Intent 1 / {{ durades|length }}</h2>
+      <div class="titol-intent">
+        <h2 id="indicador-intent">Intent 1 / {{ durades|length }}</h2>
+        {# Etiquetes dels modes actius (RF-34); joc.js les mostra segons la partida. #}
+        <ul class="etiquetes-mode" aria-label="Modes de joc">
+          <li id="etiqueta-aleatori" class="etiqueta-mode" hidden>Fragment aleatori</li>
+          <li id="etiqueta-rewind" class="etiqueta-mode" hidden>Rewind</li>
+        </ul>
+      </div>
       <ol id="punts-intents" class="punts-intents" aria-hidden="true">
         {% for durada in durades %}<li class="{{ 'actual' if loop.first else 'pendent' }}"></li>{% endfor %}
       </ol>

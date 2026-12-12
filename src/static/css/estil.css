@@ -200,6 +200,16 @@ h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color
 /* ---------- Indicador d'intents ---------- */
 .intents { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .intents h2 { font-size: 1.2rem; }
+.titol-intent { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; }
+.etiquetes-mode { display: flex; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.etiqueta-mode {
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  background: var(--indi-clar);
+  color: var(--indi);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
 .punts-intents { display: flex; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .punts-intents li {
   width: 1.7rem;

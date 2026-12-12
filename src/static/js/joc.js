@@ -87,6 +87,8 @@ function renderitzar(partida) {
   }
   renderitzarHistorial(partida.intents);
   renderitzarPistes(partida);
+  $("etiqueta-aleatori").hidden = !partida.fragment_aleatori;
+  $("etiqueta-rewind").hidden = !partida.rewind;
 }
 
 const ETIQUETES_PISTA = { any: "Any", album: "Àlbum", artista: "Artista" };
@@ -169,17 +171,44 @@ function animarCursor() {
   requestAnimationFrame(animarCursor);
 }
 
-/** Reprodueix exactament el fragment inicial de la durada vigent (RF-06, RF-07). */
+/**
+ * Segon en què comença el fragment (RF-34): el desplaçament de la partida
+ * multiplicat pel marge que deixa el fragment més llarg de 16 s, de manera que
+ * mai se surt de la cançó. Sense fragment aleatori el desplaçament és 0.
+ */
+function iniciFragment(partida, buffer) {
+  return partida.desplacament * Math.max(0, buffer.duration - DURADA_MAXIMA);
+}
+
+/** Còpia del fragment `[inici, inici + durada]` amb les mostres en ordre invers (Rewind). */
+function fragmentInvertit(context, buffer, inici, durada) {
+  const primera = Math.floor(inici * buffer.sampleRate);
+  const longitud = Math.min(Math.floor(durada * buffer.sampleRate), buffer.length - primera);
+  const invertit = context.createBuffer(buffer.numberOfChannels, longitud, buffer.sampleRate);
+  for (let canal = 0; canal < buffer.numberOfChannels; canal++) {
+    const origen = buffer.getChannelData(canal).subarray(primera, primera + longitud);
+    invertit.getChannelData(canal).set(Array.from(origen).reverse());
+  }
+  return invertit;
+}
+
+/** Reprodueix el fragment de la durada vigent segons els modes de la partida (RF-06, RF-07, RF-34). */
 async function reproduir() {
   if (!estat.buffer) return;
   await estat.context.resume();
   aturar();
   estat.durada = estat.partida.durada_actual;
+  const inici = iniciFragment(estat.partida, estat.buffer);
   const font = estat.context.createBufferSource();
-  font.buffer = estat.buffer;
   font.connect(estat.context.destination);
   font.onended = aturar;
-  font.start(0, 0, estat.durada);
+  if (estat.partida.rewind) {
+    font.buffer = fragmentInvertit(estat.context, estat.buffer, inici, estat.durada);
+    font.start();
+  } else {
+    font.buffer = estat.buffer;
+    font.start(0, inici, estat.durada);
+  }
   estat.font = font;
   estat.inici = estat.context.currentTime;
   $("icona-reproduir").setAttribute("d", ICONA_ATURAR);

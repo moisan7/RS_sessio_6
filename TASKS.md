@@ -46,5 +46,5 @@ Objectiu: Afegir dos modes de joc opcionals, el fragment que comença en un punt
 - [x] Tasca 3.2: Ampliar `src/joc.py` amb la validació dels modes i el càlcul del desplaçament aleatori, amb tests unitaris. — Req: RF-29, RF-30, RF-31, GS-38, GS-39, GS-40 — Depèn de: 3.1
 - [x] Tasca 3.3: Acceptar els modes a `POST /api/partides`, guardar-los i exposar-los a `GET /api/partides/<id>`, amb tests. — Req: RF-16, RF-29, RF-30, RF-31, RF-32, GS-38, GS-39, GS-40, GS-41, GS-42 — Depèn de: 3.1, 3.2
 - [x] Tasca 3.4: Afegir les caselles «Fragment aleatori» i «Rewind» a la pàgina d'inici i enviar-les en crear la partida, amb tests de plantilla. — Req: RF-33, GS-43 — Depèn de: 3.3
-- [ ] Tasca 3.5: Reproduir el fragment amb el desplaçament i invertit segons el mode (Web Audio) i mostrar les etiquetes de mode a la pantalla de joc, amb tests de plantilla. — Req: RF-06, RF-34, GS-44 — Depèn de: 3.4
+- [x] Tasca 3.5: Reproduir el fragment amb el desplaçament i invertit segons el mode (Web Audio) i mostrar les etiquetes de mode a la pantalla de joc, amb tests de plantilla. — Req: RF-06, RF-34, GS-44 — Depèn de: 3.4
 - [ ] Tasca 3.6: Completar els tests d'integració GS-38..GS-45, executar la regressió completa i l'auditoria de traçabilitat. — Req: GS-01..GS-45, RNF-01..RNF-07 — Depèn de: 3.5

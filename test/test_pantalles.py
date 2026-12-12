@@ -152,3 +152,28 @@ def test_gs_43_el_javascript_envia_els_modes_marcats(client):
     assert '"mode-aleatori": "fragment_aleatori"' in js
     assert '"mode-rewind": "rewind"' in js
     assert "if ($(casella).checked) cos[mode] = true;" in js
+
+
+def test_gs_44_hi_ha_una_etiqueta_per_a_cada_mode_amagada_per_defecte(pagina):
+    """GS-44 (RF-34): «Fragment aleatori» i «Rewind» existeixen però es mostren només si el mode és actiu."""
+    assert re.search(r'<li id="etiqueta-aleatori"[^>]*\bhidden\b[^>]*>Fragment aleatori</li>', pagina)
+    assert re.search(r'<li id="etiqueta-rewind"[^>]*\bhidden\b[^>]*>Rewind</li>', pagina)
+
+
+def test_gs_44_el_reproductor_calcula_l_inici_i_inverteix_el_fragment(client):
+    """GS-44 (RF-34, RF-06): inici = desplaçament · màx(0, durada − 16) i còpia invertida amb Rewind."""
+    js = client.get("/static/js/joc.js").get_data(as_text=True)
+
+    assert "partida.desplacament * Math.max(0, buffer.duration - DURADA_MAXIMA)" in js
+    assert "font.start(0, inici, estat.durada)" in js
+    assert "fragmentInvertit(estat.context, estat.buffer, inici, estat.durada)" in js
+    assert ".reverse()" in js
+    assert 'hidden = !partida.fragment_aleatori' in js
+    assert 'hidden = !partida.rewind' in js
+
+
+def test_gs_44_el_mode_normal_continua_tallant_el_fragment_amb_start(client):
+    """RF-06: sense Rewind el tall exacte segueix fent-se amb `start(0, inici, durada)`."""
+    js = client.get("/static/js/joc.js").get_data(as_text=True)
+
+    assert js.count("font.start(") == 2  # amb Rewind sense arguments; sense Rewind amb inici i durada
