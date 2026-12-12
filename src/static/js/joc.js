@@ -328,6 +328,17 @@ function mostrarAvisFiltres(missatge) {
   avis.hidden = !missatge;
 }
 
+const CLAU_OPCIONS = "ultimes-opcions";
+
+/** Filtres i modes de l'última partida creada, perquè «Nova cançó» els mantingui (RF-19). */
+function ultimesOpcions() {
+  try {
+    return JSON.parse(sessionStorage.getItem(CLAU_OPCIONS)) ?? {};
+  } catch {
+    return {};
+  }
+}
+
 /** Crea una partida; només reprodueix el fragment si l'ha demanat un gest del jugador. */
 function novaPartida({ reproduirAlInici = true, opcions = {} } = {}) {
   return ambOcupat(async () => {
@@ -340,6 +351,7 @@ function novaPartida({ reproduirAlInici = true, opcions = {} } = {}) {
       mostrarAvisFiltres(error.message); // p. ex. cap cançó coincideix amb els filtres
       return;
     }
+    sessionStorage.setItem(CLAU_OPCIONS, JSON.stringify(opcions));
     await obrirPartida(await api(`/api/partides/${creada.id}`));
     if (reproduirAlInici) await reproduir();
     else $("estat-audio").textContent = "Prem ▶ per escoltar el primer segon.";
@@ -389,7 +401,7 @@ carregarFiltres().catch((error) => mostrarAvisFiltres(error.message));
 if (new URLSearchParams(location.search).has("nova")) {
   // Ve del botó «Nova cançó» de la pantalla de resultat (RF-19).
   history.replaceState(null, "", location.pathname);
-  novaPartida({ reproduirAlInici: false });
+  novaPartida({ reproduirAlInici: false, opcions: ultimesOpcions() });
 } else {
   reprendre();
 }

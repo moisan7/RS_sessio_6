@@ -177,3 +177,21 @@ def test_gs_44_el_mode_normal_continua_tallant_el_fragment_amb_start(client):
     js = client.get("/static/js/joc.js").get_data(as_text=True)
 
     assert js.count("font.start(") == 2  # amb Rewind sense arguments; sense Rewind amb inici i durada
+
+
+def test_gs_48_nova_canco_reutilitza_els_filtres_i_els_modes_de_l_ultima_partida(client):
+    """GS-48 (RF-19, RF-20, RF-29): joc.js desa les opcions en crear i les reenvia des de «Nova cançó»."""
+    js = client.get("/static/js/joc.js").get_data(as_text=True)
+
+    assert 'sessionStorage.setItem(CLAU_OPCIONS, JSON.stringify(opcions))' in js
+    assert "novaPartida({ reproduirAlInici: false, opcions: ultimesOpcions() })" in js
+    assert "JSON.parse(sessionStorage.getItem(CLAU_OPCIONS))" in js
+
+
+def test_gs_48_el_boto_nova_canco_apunta_a_l_inici_amb_nova(client, nova_partida):
+    """GS-48 (RF-19): el botó duu a `/?nova=1`, on joc.js recupera les opcions."""
+    identificador = nova_partida(canco_id=3, estat="guanyada", punts=1000)
+
+    pagina = client.get(f"/resultat/{identificador}").get_data(as_text=True)
+
+    assert 'id="btn-nova-canco" href="/?nova=1"' in pagina
