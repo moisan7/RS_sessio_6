@@ -193,3 +193,19 @@ def pistes_disponibles(tipus_usats, filtres):
         if tipus not in tipus_usats
         and not (tipus == "artista" and filtres.get("artista") is not None)
     ]
+
+
+def opcions_de_filtres(cancons):
+    """Llistes de filtres disponibles per a un catàleg (RF-23).
+
+    Retorna els gèneres, les dècades (any d'inici) i els artistes presents,
+    sense repeticions i ordenats sense distingir majúscules ni accents, més
+    els tres nivells de dificultat.
+    """
+    ordenar = lambda valors: sorted(set(valors), key=normalitzar_text)
+    return {
+        "generes": ordenar(canco["genere"] for canco in cancons),
+        "decades": sorted({canco["any"] // 10 * 10 for canco in cancons}),
+        "artistes": ordenar(canco["artista"] for canco in cancons),
+        "nivells": [{"nivell": nivell, "nom": nom} for nivell, nom in NIVELLS.items()],
+    }

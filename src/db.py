@@ -71,6 +71,11 @@ def cancons_per_filtrar(connexio):
     ).fetchall()
 
 
+def valors_de_filtres(connexio):
+    """Retorna els gèneres, anys i artistes del catàleg per construir els filtres (RF-23)."""
+    return connexio.execute("SELECT DISTINCT genere, artista, any FROM canco").fetchall()
+
+
 def crear_partida(connexio, canco_id, creada, filtres=None):
     """Crea una partida en curs amb la cançó solució indicada (RF-05, RF-20).
 

@@ -198,6 +198,12 @@ def cercar_cancons():
     ])
 
 
+@bp.get("/api/filtres")
+def llistar_filtres():
+    """Filtres que el catàleg permet aplicar en crear una partida (RF-23)."""
+    return jsonify(joc.opcions_de_filtres(db.valors_de_filtres(connexio())))
+
+
 @bp.get("/")
 def inici():
     """Pàgina d'inici amb la pantalla de joc, que el navegador mostra en crear la partida (RF-18)."""
