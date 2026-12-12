@@ -133,7 +133,7 @@ En aquest apartat, «el sistema» és Song in a Second. Els requisits es redacte
 - RNF-01 [v1.0]: El sistema ha d'utilitzar únicament la biblioteca estàndard de Python 3.11, Flask i, per als tests, `pytest`.
 - RNF-02 [v1.0]: El sistema ha de desar totes les dades persistents en un únic fitxer SQLite3, `data/song.db`, que es crea automàticament si no existeix.
 - RNF-03 [v1.0]: Si es produeix un error en una petició a l'API, el sistema ha de respondre amb un codi HTTP 4xx i un cos JSON de la forma `{"error": "<missatge>"}`.
-- RNF-04 [v1.0]: El sistema ha de llegir `data/cataleg.csv` i escriure tots els seus textos en codificació UTF-8.
+- RNF-04 [v1.0]: El sistema ha de llegir `data/cataleg.csv` en codificació UTF-8, amb o sense marca BOM, i acceptar la coma o el punt i coma com a separador de camps; també ha d'escriure tots els seus textos en UTF-8.
 - RNF-05 [v1.0]: Mentre una partida està `en_curs`, el sistema no ha d'incloure en cap resposta de l'API el títol, l'artista, l'àlbum, l'any ni el nom del fitxer de la cançó solució.
 - RNF-06 [v1.0]: El sistema ha de ser capaç de carregar i cercar un catàleg de com a mínim 100 cançons i de respondre a cada petició de l'API en menys de 500 ms.
 
@@ -156,7 +156,12 @@ Convencions: «el catàleg conté» significa que la taula de cançons té aques
   quan l'administrador executa `python src/cataleg.py carregar`
   aleshores el sistema mostra `Catàleg carregat: 3 cançons.`
   i el codi de sortida és 0
-  i la base de dades conté exactament aquestes 3 cançons.
+  i la base de dades conté exactament aquestes 3 cançons, amb els accents intactes.
+    Exemples:
+    | format del CSV                       |
+    | UTF-8 amb comes                      |
+    | UTF-8 amb BOM i comes                |
+    | UTF-8 amb punts i coma               |
 
 - GS-17 [v1.0]: Fitxer d'àudio inexistent al CSV (verifica RF-03)
   Atès que `data/cataleg.csv` conté una cançó amb `fitxer` igual a `falta.mp3` a la fila 2 i aquest fitxer no existeix
