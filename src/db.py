@@ -10,12 +10,16 @@ ARREL = Path(__file__).resolve().parent.parent
 RUTA_BD = ARREL / "data" / "song.db"
 RUTA_ESQUEMA = Path(__file__).resolve().parent / "esquema.sql"
 
-# Columnes que la v2.0 afegeix a `partida`; les bases de dades de la v1.0 no les tenen.
-COLUMNES_V2 = {
+# Columnes que les versions 2.0 i 3.0 afegeixen a `partida`; les bases de dades
+# anteriors no les tenen i `migrar` les hi afegeix (RNF-07).
+COLUMNES_AFEGIDES = {
     "filtre_genere": "TEXT",
     "filtre_decada": "INTEGER",
     "filtre_artista": "TEXT",
     "filtre_dificultat": "INTEGER CHECK (filtre_dificultat BETWEEN 1 AND 3)",
+    "fragment_aleatori": "INTEGER NOT NULL DEFAULT 0 CHECK (fragment_aleatori IN (0, 1))",
+    "desplacament": "REAL NOT NULL DEFAULT 0 CHECK (desplacament >= 0 AND desplacament < 1)",
+    "rewind": "INTEGER NOT NULL DEFAULT 0 CHECK (rewind IN (0, 1))",
 }
 
 
@@ -150,12 +154,12 @@ def desar_intent(connexio, partida_id, numero, canco_resposta_id, correcte, esta
 
 
 def migrar(connexio):
-    """Afegeix a una base de dades de la v1.0 les columnes de la v2.0 (RNF-07).
+    """Afegeix a una base de dades antiga les columnes de les versions 2.0 i 3.0 (RNF-07).
 
     És idempotent i no toca les dades: només crea les columnes que falten.
     """
     existents = {fila["name"] for fila in connexio.execute("PRAGMA table_info(partida)")}
-    for columna, definicio in COLUMNES_V2.items():
+    for columna, definicio in COLUMNES_AFEGIDES.items():
         if columna not in existents:
             connexio.execute(f"ALTER TABLE partida ADD COLUMN {columna} {definicio}")
 

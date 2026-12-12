@@ -255,3 +255,71 @@ def test_substituir_el_cataleg_esborra_tambe_les_pistes(ruta_bd):
 
     assert connexio.execute("SELECT COUNT(*) FROM pista_usada").fetchone()[0] == 0
     connexio.close()
+
+
+# Esquema de la v2.0: el de la v1.0 amb els filtres i la taula de pistes.
+ESQUEMA_V2 = ESQUEMA_V1.replace(
+    "creada TEXT NOT NULL);",
+    "creada TEXT NOT NULL, filtre_genere TEXT, filtre_decada INTEGER, "
+    "filtre_artista TEXT, filtre_dificultat INTEGER);"
+    "CREATE TABLE pista_usada (id INTEGER PRIMARY KEY AUTOINCREMENT, "
+    "partida_id INTEGER NOT NULL REFERENCES partida (id), tipus TEXT NOT NULL);",
+) + "INSERT INTO pista_usada (partida_id, tipus) VALUES (1, 'any');"
+
+COLUMNES_V3 = {"fragment_aleatori", "desplacament", "rewind"}
+
+
+@pytest.fixture
+def bd_v2(ruta_bd):
+    """Base de dades creada amb l'esquema de la v2.0, amb una partida i una pista."""
+    ruta_bd.parent.mkdir(parents=True)
+    connexio = sqlite3.connect(ruta_bd)
+    connexio.executescript(ESQUEMA_V2)
+    connexio.close()
+    return ruta_bd
+
+
+def test_gs_45_una_bd_de_la_v2_s_actualitza_amb_els_modes_per_defecte(bd_v2):
+    """GS-45 (RNF-07): la partida antiga té els tres camps nous amb el valor per defecte."""
+    db.inicialitzar(bd_v2)
+
+    connexio = db.connectar(bd_v2)
+    assert COLUMNES_V3 <= _columnes(connexio, "partida")
+    partida = connexio.execute("SELECT * FROM partida").fetchone()
+    assert (partida["fragment_aleatori"], partida["desplacament"], partida["rewind"]) == (0, 0, 0)
+    connexio.close()
+
+
+def test_gs_45_la_migracio_de_la_v2_conserva_partides_i_pistes(bd_v2):
+    """GS-45 (RNF-07): la partida, l'intent, la pista i les cançons continuen existint."""
+    db.inicialitzar(bd_v2)
+    db.inicialitzar(bd_v2)  # idempotent
+
+    connexio = db.connectar(bd_v2)
+    for taula, total in (("canco", 2), ("partida", 1), ("intent", 1), ("pista_usada", 1)):
+        assert connexio.execute(f"SELECT COUNT(*) FROM {taula}").fetchone()[0] == total
+    connexio.close()
+
+
+def test_gs_45_una_bd_de_la_v1_arriba_fins_a_la_v3_d_un_sol_cop(bd_v1):
+    """GS-45 (RNF-07): la migració encadena les columnes de totes les versions."""
+    db.inicialitzar(bd_v1)
+
+    connexio = db.connectar(bd_v1)
+    assert COLUMNES_V3 | {"filtre_artista"} <= _columnes(connexio, "partida")
+    connexio.close()
+
+
+@pytest.mark.parametrize(
+    "columna, valor", [("desplacament", 1), ("desplacament", -0.1), ("rewind", 2), ("fragment_aleatori", 2)]
+)
+def test_l_esquema_rebutja_valors_de_mode_fora_de_rang(ruta_bd, columna, valor):
+    """RF-29, RF-31: el desplaçament és [0, 1) i els modes són 0 o 1."""
+    db.inicialitzar(ruta_bd)
+    connexio = db.connectar(ruta_bd)
+    _inserir_canco(connexio)
+    partida_id = db.crear_partida(connexio, 1, "2026-01-01T10:00:00")
+
+    with pytest.raises(sqlite3.IntegrityError):
+        connexio.execute(f"UPDATE partida SET {columna} = ? WHERE id = ?", (valor, partida_id))
+    connexio.close()

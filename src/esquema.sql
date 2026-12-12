@@ -22,11 +22,15 @@ CREATE TABLE IF NOT EXISTS partida (
     punts     INTEGER NOT NULL DEFAULT 0 CHECK (punts >= 0),
     creada    TEXT    NOT NULL,
     -- Filtres de la partida (v2.0, RF-20); nuls si no s'han aplicat.
-    -- Si es canvien, cal reflectir-ho a COLUMNES_V2 de db.py (migració, RNF-07).
+    -- Si es canvien, cal reflectir-ho a COLUMNES_AFEGIDES de db.py (migració, RNF-07).
     filtre_genere      TEXT,
     filtre_decada      INTEGER,
     filtre_artista     TEXT,
-    filtre_dificultat  INTEGER CHECK (filtre_dificultat BETWEEN 1 AND 3)
+    filtre_dificultat  INTEGER CHECK (filtre_dificultat BETWEEN 1 AND 3),
+    -- Modes de joc (v3.0, RF-29, RF-31): el desplaçament va de 0 (inclòs) a 1 (exclòs).
+    fragment_aleatori  INTEGER NOT NULL DEFAULT 0 CHECK (fragment_aleatori IN (0, 1)),
+    desplacament       REAL    NOT NULL DEFAULT 0 CHECK (desplacament >= 0 AND desplacament < 1),
+    rewind             INTEGER NOT NULL DEFAULT 0 CHECK (rewind IN (0, 1))
 );
 
 -- Intents d'una partida: com a màxim 5, numerats a partir d'1.
