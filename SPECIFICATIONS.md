@@ -123,7 +123,7 @@ En aquest apartat, «el sistema» és Song in a Second. Els requisits es redacte
 - RF-14 [v1.0]: Si el jugador envia una resposta o un salt a una partida que ja no està `en_curs`, el sistema ha de rebutjar l'operació amb el codi HTTP 409 i el missatge `Error: la partida ja ha acabat.`
 - RF-15 [v1.0]: Si l'identificador de partida indicat en una petició no correspon a cap partida, el sistema ha de respondre amb el codi HTTP 404 i el missatge `Error: no existeix cap partida amb ID <id>.`
 - RF-16 [v1.0]: El sistema ha de proveir al jugador la capacitat de consultar una partida mitjançant `GET /api/partides/<id>`, que retorna `id`, `estat`, `punts`, `intents_restants`, `durada_actual`, `punts_possibles` i la llista d'intents fets (número, tipus, `correcte` i, si és una resposta, el títol i l'artista de la cançó enviada); la cançó solució (`titol`, `artista`, `album` i `any`) només s'ha d'incloure quan la partida no està `en_curs`; en aquest cas, `durada_actual` i `punts_possibles` valen `null`.
-- RF-17 [v1.0]: Si la cançó enviada en una resposta no existeix al catàleg, el sistema ha de rebutjar la resposta amb el codi HTTP 400 i el missatge `Error: no existeix cap cançó amb ID <id>.` sense consumir cap intent.
+- RF-17 [v1.0]: Si el cos d'una resposta no conté un `canco_id` enter o la cançó enviada no existeix al catàleg, el sistema ha de rebutjar la resposta amb el codi HTTP 400 i, respectivament, el missatge `Error: cal indicar el canco_id (enter).` o `Error: no existeix cap cançó amb ID <id>.`, sense consumir cap intent.
 
 ### 4.3 Requisits funcionals: interfície d'usuari
 - RF-18 [v1.0]: El sistema ha de mostrar a la pàgina d'inici (`GET /`) un botó «Nova partida» i, un cop creada la partida, una pantalla de joc que ha de contenir el reproductor amb una línia de temps de 5 segments (1, 2, 4, 8 i 16 s), l'indicador d'intent actual de la forma `Intent N / 5`, l'historial d'intents, un camp de cerca amb la llista de suggeriments i els botons «Saltar» i «Enviar».
@@ -143,8 +143,8 @@ En aquest apartat, «el sistema» és Song in a Second. Els requisits es redacte
 | `POST /api/partides` | — | 201 `{id, estat, intents_restants, durada_actual, punts_possibles}` | RF-05 |
 | `GET /api/partides/<id>` | — | 200 estat de la partida | RF-16 |
 | `GET /api/partides/<id>/audio` | — | 200 `audio/mpeg` (`.mp3`) o `audio/mp4` (`.m4a`) | RF-06 |
-| `POST /api/partides/<id>/intents` | `{canco_id}` | 200 `{correcte, estat, intents_restants, durada_actual, punts, canco}` | RF-09, RF-10, RF-12 |
-| `POST /api/partides/<id>/salts` | — | 200 `{estat, intents_restants, durada_actual, punts, canco}` | RF-11, RF-12 |
+| `POST /api/partides/<id>/intents` | `{canco_id}` | 200 `{correcte, estat, intents_restants, durada_actual, punts}` i `canco` si la partida ha acabat | RF-09, RF-10, RF-12, RF-17 |
+| `POST /api/partides/<id>/salts` | — | 200 `{estat, intents_restants, durada_actual, punts}` i `canco` si la partida ha acabat | RF-11, RF-12 |
 | `GET /api/cancons?q=<text>` | — | 200 `[{id, titol, artista}]` | RF-08 |
 
 ## 5. Criteris d'acceptació i proves (Gherkin scenarios)
@@ -308,11 +308,16 @@ Convencions: «el catàleg conté» significa que la taula de cançons té aques
   quan el jugador consulta la partida
   aleshores el cos conté `estat` `perduda` i el camp `canco` amb el títol, l'artista, l'àlbum i l'any de la cançó solució.
 
-- GS-14 [v1.0]: Resposta amb una cançó inexistent (verifica RF-17, RNF-03)
+- GS-14 [v1.0]: Resposta amb una cançó inexistent o sense identificador (verifica RF-17, RNF-03)
   Atès que hi ha una partida en curs amb 0 intents consumits
-  quan el jugador envia com a resposta l'`id` 9999 que no és al catàleg
-  aleshores el sistema respon 400 amb el cos `{"error": "Error: no existeix cap cançó amb ID 9999."}`
+  quan el jugador envia com a resposta el cos `<cos>`
+  aleshores el sistema respon 400 amb el cos `{"error": "<missatge>"}`
   i la partida continua amb 0 intents consumits.
+    Exemples:
+    | cos                      | missatge                                |
+    | {"canco_id": 9999}       | Error: no existeix cap cançó amb ID 9999. |
+    | {}                       | Error: cal indicar el canco_id (enter). |
+    | {"canco_id": "abc"}      | Error: cal indicar el canco_id (enter). |
 
 ### 5.3 Interfície d'usuari
 - GS-18 [v1.0]: Pantalla d'inici i de joc (verifica RF-18)
