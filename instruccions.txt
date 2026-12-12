@@ -1,0 +1,50 @@
+SONG IN A SECOND - Instruccions d'execucio
+Grup SSD_422_1 - Practica de Requisits del Software (Sessio 6)
+
+REQUISITS
+- Python 3.11 o superior.
+- Un navegador modern (Edge, Chrome, Firefox) amb so.
+
+PREPARACIO (una sola vegada, des de l'arrel del projecte)
+
+  Windows (PowerShell o Git Bash):
+    python -m venv .venv
+    .venv\Scripts\python -m pip install -r requirements.txt
+
+  Linux / macOS:
+    python3 -m venv .venv
+    .venv/bin/pip install -r requirements.txt
+
+  (Si teniu "uv": uv venv .venv  i  uv pip install --python .venv/Scripts/python.exe -r requirements.txt)
+
+CATALEG
+- Els fitxers d'audio (.mp3 o .m4a) han d'estar a la carpeta media/cancons/.
+- Les cancons es descriuen a data/cataleg.csv
+  (columnes: titol,artista,album,any,genere,dificultat,fitxer).
+- Carrega el cataleg a la base de dades (data/song.db, es crea sola):
+
+    Windows:       .venv\Scripts\python src\cataleg.py carregar
+    Linux / macOS: .venv/bin/python src/cataleg.py carregar
+
+  Ha de respondre: "Cataleg carregat: <N> cancons."
+
+EXECUCIO
+
+    Windows:       .venv\Scripts\python src\app.py
+    Linux / macOS: .venv/bin/python src/app.py
+
+  Obriu http://127.0.0.1:5000 al navegador i premeu "Nova partida".
+
+TESTS
+
+    Windows:       .venv\Scripts\python -m pytest test
+    Linux / macOS: .venv/bin/python -m pytest test
+
+  Els tests utilitzen una base de dades temporal i audios generats: no
+  necessiten ni la carpeta media/ ni el cataleg real.
+
+DOCUMENTS DEL METODE (Spec-Driven Development)
+- AGENTS.md          regles per a l'agent de programacio
+- SPECIFICATIONS.md  especificacio v3.0 (US, SOPHIST, Gherkin, Mermaid)
+- TASKS.md           tasques dels 3 increments
+- repositori.txt     adreca del repositori a GitHub
