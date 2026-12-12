@@ -1,4 +1,4 @@
-# SPECIFICATIONS.md — Sistema Song in a Second (v3.0)
+# SPECIFICATIONS.md — Sistema Song in a Second (v3.1)
 
 ## 0. Historial de versions
 | Versió | Sprint | Canvis incorporats | Estat |
@@ -6,6 +6,7 @@
 | v1.0 | Iteració 1 (MVP) | US-01..US-07; RF-01..RF-19 (catàleg amb àudio MP3 i M4A, partida, fragments d'àudio, cercador, intents, puntuació, pantalles); RNF-01..RNF-06; GS-01..GS-23; model de dades i diagrames de seqüència i d'estats. | completada |
 | v2.0 | Iteració 2 | US-08..US-10; RF-20..RF-28 (filtres per gènere, dècada, artista i nivell, pistes de pagament); RNF-07; GS-24..GS-37; RF-13, RF-14, RF-16, RF-19 i RNF-05 ampliats; `PistaUsada` al model de dades i seqüència de les pistes. | completada |
 | v3.0 | Iteració 3 | US-11, US-12; RF-29..RF-34 (fragment aleatori i mode Rewind); RNF-07 ampliat; GS-38..GS-45; atributs de mode a `Partida` i seqüència de reproducció del fragment. | completada |
+| v3.1 | Iteració 4 | US-13; RF-35 (cançons amb diversos gèneres, per a un catàleg real); RF-20 i RF-23 ampliats; GS-46, GS-47. | en curs |
 
 ## 1. Visió General
 Song in a Second és una aplicació web de tipus quiz musical: el jugador ha d'endevinar una cançó escoltant-ne inicialment només 1 segon. Disposa de 5 intents i, a cada error o torn saltat, la durada del fragment es duplica (1 s, 2 s, 4 s, 8 s i 16 s). La puntuació depèn de l'intent en què s'encerta. Les cançons són fitxers d'àudio (MP3 o M4A) emmagatzemats localment; les seves dades es guarden en una base de dades SQLite3.
@@ -25,6 +26,7 @@ La v1.0 va ser l'MVP (el nucli jugable). La v2.0 hi va afegir tres capacitats: t
 - US-10 [v2.0]: Com a jugador, vull demanar una pista (any, àlbum o artista) a canvi de punts per tal de poder avançar quan estic encallat.
 - US-11 [v3.0]: Com a jugador, vull que el fragment comenci en un punt aleatori de la cançó per tal de no dependre de la introducció.
 - US-12 [v3.0]: Com a jugador, vull escoltar el fragment al revés (mode Rewind) per tal d'afrontar un repte més difícil.
+- US-13 [v3.1]: Com a jugador, vull que una cançó que pertany a diversos estils (per exemple, «Funk / Soul») aparegui en cadascun d'ells per tal de poder triar l'estil que m'agrada.
 
 ## 3. Models (Mermaid)
 
@@ -199,10 +201,10 @@ En aquest apartat, «el sistema» és Song in a Second. Els requisits es redacte
 - RF-17 [v1.0]: Si el cos d'una resposta no conté un `canco_id` enter o la cançó enviada no existeix al catàleg, el sistema ha de rebutjar la resposta amb el codi HTTP 400 i, respectivament, el missatge `Error: cal indicar el canco_id (enter).` o `Error: no existeix cap cançó amb ID <id>.`, sense consumir cap intent.
 
 ### 4.3 Requisits funcionals: filtres i pistes (v2.0)
-- RF-20 [v2.0]: El sistema ha de proveir al jugador la capacitat de filtrar la cançó solució en crear la partida mitjançant el cos opcional de `POST /api/partides` amb els camps `genere`, `decada` (any d'inici de la dècada), `artista` i `dificultat` (1, 2 o 3), de manera que la solució s'escull a l'atzar entre les cançons que compleixen tots els filtres indicats; `genere` i `artista` es comparen sense distingir majúscules de minúscules ni accents, i una `dificultat` N inclou les cançons dels nivells 1 a N.
+- RF-20 [v2.0, ampliat a la v3.1]: El sistema ha de proveir al jugador la capacitat de filtrar la cançó solució en crear la partida mitjançant el cos opcional de `POST /api/partides` amb els camps `genere`, `decada` (any d'inici de la dècada), `artista` i `dificultat` (1, 2 o 3), de manera que la solució s'escull a l'atzar entre les cançons que compleixen tots els filtres indicats; `genere` i `artista` es comparen sense distingir majúscules de minúscules ni accents (un `genere` coincideix amb una cançó si és un dels seus gèneres, RF-35), i una `dificultat` N inclou les cançons dels nivells 1 a N.
 - RF-21 [v2.0]: Si cap cançó del catàleg compleix els filtres indicats, el sistema ha de rebutjar la creació de la partida amb el codi HTTP 409 i el missatge `Error: cap cançó coincideix amb els filtres.`, sense crear cap partida.
 - RF-22 [v2.0]: Si un filtre és invàlid (`decada` que no és un enter múltiple de 10, `dificultat` fora de l'interval d'1 a 3, o `genere` o `artista` que no és un text), el sistema ha de rebutjar la creació de la partida amb el codi HTTP 400 i el missatge `Error: filtre invàlid (<camp>).`
-- RF-23 [v2.0]: El sistema ha de proveir al jugador la capacitat de consultar els filtres disponibles mitjançant `GET /api/filtres`, que retorna les llistes ordenades de `generes`, `decades` i `artistes` presents al catàleg, i els tres `nivells` de dificultat (`nivell` i `nom`).
+- RF-23 [v2.0, ampliat a la v3.1]: El sistema ha de proveir al jugador la capacitat de consultar els filtres disponibles mitjançant `GET /api/filtres`, que retorna les llistes ordenades de `generes` (cada gènere individual, RF-35), `decades` i `artistes` presents al catàleg, i els tres `nivells` de dificultat (`nivell` i `nom`).
 - RF-24 [v2.0]: El sistema ha de proveir al jugador la capacitat de demanar una pista d'una partida en curs mitjançant `POST /api/partides/<id>/pistes` amb el cos `{"tipus": "any" | "album" | "artista"}`, que retorna el `tipus`, el `valor` de la cançó solució i els `punts_possibles` actualitzats; cada pista nova resta 100 punts a la puntuació possible, i demanar una pista ja demanada retorna el mateix valor sense cap cost addicional.
 - RF-25 [v2.0]: Si el jugador demana la pista de l'`artista` en una partida creada amb el filtre d'artista, el sistema ha de rebutjar la petició amb el codi HTTP 409 i el missatge `Error: la pista de l'artista no està disponible amb el filtre d'artista.`, i el llistat de `pistes_disponibles` no ha d'incloure `artista`.
 - RF-26 [v2.0]: Si el `tipus` d'una pista no és `any`, `album` ni `artista`, el sistema ha de rebutjar la petició amb el codi HTTP 400 i el missatge `Error: tipus de pista invàlid.`
@@ -221,6 +223,7 @@ En aquest apartat, «el sistema» és Song in a Second. Els requisits es redacte
 
 - RF-33 [v3.0]: El sistema ha de mostrar a la pàgina d'inici dues caselles, «Fragment aleatori» i «Rewind», desmarcades per defecte, i enviar-ne l'estat en crear la partida.
 - RF-34 [v3.0]: El sistema ha de reproduir, en una partida amb el fragment aleatori, el fragment que comença a `desplacament · màx(0, durada total − 16)` segons (de manera que el fragment de 16 s sempre càpiga dins de la cançó) i, en una partida amb Rewind, el fragment invertit; ha de mostrar a la pantalla de joc una etiqueta per a cada mode actiu.
+- RF-35 [v3.1]: El sistema ha d'interpretar el camp `genere` d'una cançó com una llista de gèneres separats per ` / ` (per exemple, `Funk / Soul / Disco`), de manera que el filtre per gènere (RF-20) triï una cançó si el gènere demanat és un dels seus gèneres i que `GET /api/filtres` (RF-23) llisti cada gènere individual una sola vegada; un `genere` sense separadors es comporta com fins ara.
 
 ### 4.6 Requisits no funcionals
 - RNF-01 [v1.0]: El sistema ha d'utilitzar únicament la biblioteca estàndard de Python 3.11, Flask i, per als tests, `pytest`.
@@ -619,6 +622,22 @@ Convencions: «el catàleg conté» significa que la taula de cançons té aques
   aleshores la partida té els camps `fragment_aleatori`, `desplacament` i `rewind` amb els valors per defecte
   i la partida i la pista continuen existint.
 
+### 5.7 Cançons amb diversos gèneres (v3.1)
+- GS-46 [v3.1]: Filtre per un dels gèneres d'una cançó (verifica RF-35, RF-20)
+  Atès que el catàleg conté 'Superstition' (Stevie Wonder, 'Soul / Funk') i 'Hey Jude' (The Beatles, 'Rock')
+  quan el jugador envia `POST /api/partides` amb el cos `<filtres>`
+  aleshores la cançó solució de la partida creada és `<solució>`.
+    Exemples:
+    | filtres                  | solució      |
+    | {"genere": "Soul"}       | Superstition |
+    | {"genere": "funk"}       | Superstition |
+    | {"genere": "Rock"}       | Hey Jude     |
+
+- GS-47 [v3.1]: Llista de gèneres individuals (verifica RF-35, RF-23)
+  Atès que el catàleg conté cançons amb els gèneres 'Soul / Funk', 'Funk / Acid Jazz' i 'Rock'
+  quan el jugador envia `GET /api/filtres`
+  aleshores el sistema retorna `generes` `["Acid Jazz", "Funk", "Rock", "Soul"]`, sense cap gènere compost.
+
 ## 6. Glossari
 - **Cançó solució**: cançó que el jugador ha d'endevinar en una partida; la tria el sistema aleatòriament en crear-la.
 - **Partida en curs**: partida amb estat `en_curs`; admet respostes i salts.
@@ -651,6 +670,7 @@ Convencions: «el catàleg conté» significa que la taula de cançons té aques
 | US-10 | RF-13, RF-24, RF-25, RF-26, RF-28, RF-19 | GS-29, GS-30, GS-31, GS-32, GS-33, GS-35, GS-36 | 2.2, 2.5, 2.7 |
 | US-11 | RF-29, RF-30, RF-31, RF-32, RF-33, RF-34 | GS-38, GS-39, GS-40, GS-41, GS-42, GS-43, GS-44 | 3.2, 3.3, 3.4, 3.5 |
 | US-12 | RF-29, RF-30, RF-33, RF-34 | GS-38, GS-39, GS-43, GS-44 | 3.2, 3.3, 3.4, 3.5 |
+| US-13 | RF-35, RF-20, RF-23 | GS-46, GS-47 | 4.1, 4.2 |
 | (transversal) | RNF-01..RNF-07 | GS-01, GS-12, GS-21, GS-22, GS-23, GS-37, GS-45 | 1.1, 1.4, 1.10, 2.1, 2.8, 3.1, 3.6 |
 
-Les tasques de la v1.0 es validen finalment a la tasca 1.10 les de la v2.0, a la tasca 2.8 i les de la v3.0, a la tasca 3.6.
+Les tasques de la v1.0 es validen finalment a la tasca 1.10 les de la v2.0, a la tasca 2.8 les de la v3.0, a la tasca 3.6 i les de la v3.1, a la tasca 4.3.

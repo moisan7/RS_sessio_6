@@ -48,3 +48,13 @@ Objectiu: Afegir dos modes de joc opcionals, el fragment que comença en un punt
 - [x] Tasca 3.4: Afegir les caselles «Fragment aleatori» i «Rewind» a la pàgina d'inici i enviar-les en crear la partida, amb tests de plantilla. — Req: RF-33, GS-43 — Depèn de: 3.3
 - [x] Tasca 3.5: Reproduir el fragment amb el desplaçament i invertit segons el mode (Web Audio) i mostrar les etiquetes de mode a la pantalla de joc, amb tests de plantilla. — Req: RF-06, RF-34, GS-44 — Depèn de: 3.4
 - [x] Tasca 3.6: Completar els tests d'integració GS-38..GS-45, executar la regressió completa i l'auditoria de traçabilitat. — Req: GS-01..GS-45, RNF-01..RNF-07 — Depèn de: 3.5
+
+## Increment 4: Catàleg real i gèneres múltiples
+
+Objectiu: Carregar el catàleg real de cançons del grup, en què algunes cançons pertanyen a diversos estils (separats per « / »), i fer que els filtres els tractin com a gèneres individuals.
+
+### Tasques d'Execució:
+
+- [ ] Tasca 4.1: Ampliar `src/joc.py` perquè `filtrar_cancons` accepti qualsevol dels gèneres d'una cançó i `opcions_de_filtres` llisti els gèneres individuals, amb tests unitaris i d'API. — Req: RF-20, RF-23, RF-35, GS-46, GS-47 — Depèn de: 3.6
+- [ ] Tasca 4.2: Crear l'eina `tools/construir_cataleg.py`, que genera `data/cataleg.csv` a partir del full del grup i de les etiquetes dels àudios, amb tests de les regles de conversió. — Req: RF-02, RF-03 — Depèn de: 4.1
+- [ ] Tasca 4.3: Generar i versionar `data/cataleg.csv` amb el catàleg real, comprovar-ne el format amb un test i executar la regressió completa i l'auditoria de traçabilitat. — Req: RF-02, RF-04, GS-46, GS-47, RNF-01..RNF-07 — Depèn de: 4.2
