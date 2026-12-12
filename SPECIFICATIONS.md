@@ -3,7 +3,7 @@
 ## 0. Historial de versions
 | Versió | Sprint | Canvis incorporats | Estat |
 |--------|--------|--------------------|-------|
-| v1.0 | Iteració 1 (MVP) | US-01..US-07; RF-01..RF-19 (catàleg amb àudio MP3 i M4A, partida, fragments d'àudio, cercador, intents, puntuació, pantalles); RNF-01..RNF-06; GS-01..GS-22; model de dades i diagrames de seqüència i d'estats. | en curs |
+| v1.0 | Iteració 1 (MVP) | US-01..US-07; RF-01..RF-19 (catàleg amb àudio MP3 i M4A, partida, fragments d'àudio, cercador, intents, puntuació, pantalles); RNF-01..RNF-06; GS-01..GS-23; model de dades i diagrames de seqüència i d'estats. | en curs |
 
 ## 1. Visió General
 Song in a Second és una aplicació web de tipus quiz musical: el jugador ha d'endevinar una cançó escoltant-ne inicialment només 1 segon. Disposa de 5 intents i, a cada error o torn saltat, la durada del fragment es duplica (1 s, 2 s, 4 s, 8 s i 16 s). La puntuació depèn de l'intent en què s'encerta. Les cançons són fitxers d'àudio (MP3 o M4A) emmagatzemats localment; les seves dades es guarden en una base de dades SQLite3.
@@ -111,7 +111,7 @@ En aquest apartat, «el sistema» és Song in a Second. Els requisits es redacte
 - RF-04 [v1.0]: Si una fila de `data/cataleg.csv` té un camp buit, un `any` que no és un enter o una `dificultat` fora de l'interval d'1 a 3 o un `fitxer` amb una extensió diferent de `.mp3` i `.m4a`, el sistema ha de rebutjar la càrrega mostrant per la sortida d'errors el missatge `Error: fila <F> invàlida (<camp>).`, finalitzar amb el codi de sortida 1 i no modificar la base de dades.
 
 ### 4.2 Requisits funcionals: partida
-- RF-05 [v1.0]: El sistema ha de proveir al jugador la capacitat de crear una partida mitjançant `POST /api/partides`, que escull una cançó aleatòria del catàleg com a solució i retorna l'`id` de la partida, `estat` igual a `en_curs`, `intents_restants` igual a 5, `durada_actual` igual a 1 i `punts_possibles` igual a 1000.
+- RF-05 [v1.0]: El sistema ha de proveir al jugador la capacitat de crear una partida mitjançant `POST /api/partides`, que escull una cançó aleatòria del catàleg com a solució i retorna l'`id` de la partida, `estat` igual a `en_curs`, `intents_restants` igual a 5, `durada_actual` igual a 1 i `punts_possibles` igual a 1000; si el catàleg no conté cap cançó, el sistema ha de rebutjar la creació amb el codi HTTP 409 i el missatge `Error: el catàleg està buit.`
 - RF-06 [v1.0]: El sistema ha de proveir al jugador la capacitat d'obtenir l'àudio de la cançó solució d'una partida en curs mitjançant `GET /api/partides/<id>/audio`, sense revelar-ne el nom del fitxer i amb el tipus MIME que correspon a la seva extensió (`audio/mpeg` per a `.mp3` i `audio/mp4` per a `.m4a`), i el reproductor ha de reproduir només el fragment inicial de la durada vigent.
 - RF-07 [v1.0]: El sistema ha de fixar la durada del fragment d'àudio de l'intent número N en 2^(N−1) segons, és a dir, 1, 2, 4, 8 i 16 segons per als intents 1 a 5.
 - RF-08 [v1.0]: El sistema ha de proveir al jugador la capacitat de cercar cançons mitjançant `GET /api/cancons?q=<text>`, que retorna com a màxim 8 cançons (`id`, `titol` i `artista`) amb el text contingut en el títol o en l'artista, sense distingir majúscules de minúscules ni accents, ordenades alfabèticament pel títol; si `q` té menys de 2 caràcters, la llista retornada és buida.
@@ -122,7 +122,7 @@ En aquest apartat, «el sistema» és Song in a Second. Els requisits es redacte
 - RF-13 [v1.0]: El sistema ha de calcular la puntuació d'una partida guanyada a l'intent número N com 1000 − 200·(N − 1) punts, és a dir, 1000, 800, 600, 400 i 200 punts.
 - RF-14 [v1.0]: Si el jugador envia una resposta o un salt a una partida que ja no està `en_curs`, el sistema ha de rebutjar l'operació amb el codi HTTP 409 i el missatge `Error: la partida ja ha acabat.`
 - RF-15 [v1.0]: Si l'identificador de partida indicat en una petició no correspon a cap partida, el sistema ha de respondre amb el codi HTTP 404 i el missatge `Error: no existeix cap partida amb ID <id>.`
-- RF-16 [v1.0]: El sistema ha de proveir al jugador la capacitat de consultar una partida mitjançant `GET /api/partides/<id>`, que retorna `estat`, `intents_restants`, `durada_actual`, `punts_possibles` i la llista d'intents fets (número, tipus, `correcte` i, si és una resposta, el títol i l'artista de la cançó enviada); la cançó solució només s'ha d'incloure quan la partida no està `en_curs`.
+- RF-16 [v1.0]: El sistema ha de proveir al jugador la capacitat de consultar una partida mitjançant `GET /api/partides/<id>`, que retorna `id`, `estat`, `punts`, `intents_restants`, `durada_actual`, `punts_possibles` i la llista d'intents fets (número, tipus, `correcte` i, si és una resposta, el títol i l'artista de la cançó enviada); la cançó solució (`titol`, `artista`, `album` i `any`) només s'ha d'incloure quan la partida no està `en_curs`; en aquest cas, `durada_actual` i `punts_possibles` valen `null`.
 - RF-17 [v1.0]: Si la cançó enviada en una resposta no existeix al catàleg, el sistema ha de rebutjar la resposta amb el codi HTTP 400 i el missatge `Error: no existeix cap cançó amb ID <id>.` sense consumir cap intent.
 
 ### 4.3 Requisits funcionals: interfície d'usuari
@@ -197,6 +197,12 @@ Convencions: «el catàleg conté» significa que la taula de cançons té aques
   aleshores el sistema respon 201
   i el cos conté `estat` `en_curs`, `intents_restants` 5, `durada_actual` 1 i `punts_possibles` 1000
   i el cos no conté cap dada de la cançó solució.
+
+- GS-23 [v1.0]: Creació d'una partida amb el catàleg buit (verifica RF-05, RNF-03)
+  Atès que el catàleg no conté cap cançó
+  quan el jugador envia `POST /api/partides`
+  aleshores el sistema respon 409 amb el cos `{"error": "Error: el catàleg està buit."}`
+  i no es crea cap partida.
 
 - GS-02 [v1.0]: Durada del fragment segons l'intent (verifica RF-07)
   Atès que hi ha una partida en curs amb `<N>` intents consumits
@@ -335,13 +341,13 @@ Convencions: «el catàleg conté» significa que la taula de cançons té aques
 ## 7. Matriu de traçabilitat
 | Història | Requisits | Escenaris | Tasques |
 |----------|-----------|-----------|---------|
-| US-01 | RF-05, RF-18 | GS-01, GS-18 | 1.4, 1.8 |
+| US-01 | RF-05, RF-18 | GS-01, GS-18, GS-23 | 1.4, 1.8 |
 | US-02 | RF-06, RF-07 | GS-02, GS-15 | 1.3, 1.5, 1.8 |
 | US-03 | RF-08 | GS-03, GS-04 | 1.7, 1.8 |
 | US-04 | RF-09, RF-10, RF-13, RF-14, RF-15, RF-17 | GS-05, GS-06, GS-07, GS-10, GS-11, GS-14 | 1.3, 1.6 |
 | US-05 | RF-11, RF-12 | GS-08, GS-09 | 1.6 |
 | US-06 | RF-16, RF-19 | GS-12, GS-13, GS-19 | 1.4, 1.9 |
 | US-07 | RF-01, RF-02, RF-03, RF-04 | GS-16, GS-17, GS-20 | 1.1, 1.2 |
-| (transversal) | RNF-01..RNF-06 | GS-01, GS-12, GS-21, GS-22 | 1.1, 1.4, 1.10 |
+| (transversal) | RNF-01..RNF-06 | GS-01, GS-12, GS-21, GS-22, GS-23 | 1.1, 1.4, 1.10 |
 
 Les tasques de la v1.0 es validen finalment a la tasca 1.10.
