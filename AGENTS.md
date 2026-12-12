@@ -5,7 +5,7 @@
 - Backend: Flask amb Blueprint i fàbrica `create_app(config)`.
 - Persistència: base de dades SQLite3 (`data/song.db`) amb el mòdul `sqlite3` de l'estàndard.
 - Frontend: HTML5, CSS3 i JavaScript (Vanilla) servits per Flask; l'àudio es tracta amb la Web Audio API.
-- Estructura: `src/` (codi), `test/` (tests), `data/` (dades), `media/cancons/` (àudio MP3 o M4A, fora de Git), `docs/img/` (imatges del README).
+- Estructura: `src/` (codi), `test/` (tests), `tools/` (eina que genera el catàleg), `data/` (dades), `media/cancons/` (àudio MP3 o M4A, fora de Git), `docs/img/` (imatges del README).
 
 ## Comandes de Desenvolupament
 - Entorn virtual (Windows): `uv venv .venv && uv pip install --python .venv/Scripts/python.exe -r requirements.txt` (alternativa: `python -m venv .venv`)
@@ -40,7 +40,7 @@
 
 ## Restriccions de Desenvolupament
 - No instal·lis llibreries externes no autoritzades (només `flask` i `pytest`).
-- Només es pot modificar `src/`, `test/`, `data/cataleg.csv`, `docs/img/` i els fitxers `AGENTS.md`, `SPECIFICATIONS.md`, `TASKS.md`, `README.md`, `repositori.txt` i `instruccions.txt`.
+- Només es pot modificar `src/`, `test/`, `tools/`, `data/cataleg.csv`, `data/font_cataleg.csv`, `data/anys_originals.csv`, `docs/img/` i els fitxers `AGENTS.md`, `SPECIFICATIONS.md`, `TASKS.md`, `README.md`, `repositori.txt` i `instruccions.txt`.
 - Mai modifiquis `requirements.txt` ni el contingut de `media/cancons/`.
 - Mai ometis, esborris ni desactivis un test que falla per fer-lo passar: corregeix el codi.
 - Mai enviïs al client el títol, l'artista, l'àlbum, l'any ni el fitxer de la cançó secreta mentre la partida és en curs.
