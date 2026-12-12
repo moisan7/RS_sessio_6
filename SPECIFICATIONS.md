@@ -1,0 +1,341 @@
+# SPECIFICATIONS.md — Sistema Song in a Second (v1.0)
+
+## 0. Historial de versions
+| Versió | Sprint | Canvis incorporats | Estat |
+|--------|--------|--------------------|-------|
+| v1.0 | Iteració 1 (MVP) | US-01..US-07; RF-01..RF-19 (catàleg, partida, fragments d'àudio, cercador, intents, puntuació, pantalles); RNF-01..RNF-06; GS-01..GS-22; model de dades i diagrames de seqüència i d'estats. | en curs |
+
+## 1. Visió General
+Song in a Second és una aplicació web de tipus quiz musical: el jugador ha d'endevinar una cançó escoltant-ne inicialment només 1 segon. Disposa de 5 intents i, a cada error o torn saltat, la durada del fragment es duplica (1 s, 2 s, 4 s, 8 s i 16 s). La puntuació depèn de l'intent en què s'encerta. Les cançons són fitxers MP3 emmagatzemats localment; les seves dades es guarden en una base de dades SQLite3.
+
+Aquesta versió (v1.0) correspon a l'MVP: el nucli jugable. Els filtres, les dificultats i les pistes s'incorporen a la v2.0.
+
+## 2. User Stories (Històries d'Usuari)
+- US-01 [v1.0]: Com a jugador, vull començar una partida amb una cançó aleatòria del catàleg per tal d'afrontar un repte nou.
+- US-02 [v1.0]: Com a jugador, vull escoltar un fragment inicial d'1 segon que s'amplia a cada intent fallit per tal de tenir més pistes sonores a mesura que avanço.
+- US-03 [v1.0]: Com a jugador, vull cercar cançons escrivint-ne part del títol o de l'artista, amb suggeriments, per tal d'escollir ràpidament la meva resposta.
+- US-04 [v1.0]: Com a jugador, vull enviar una cançó com a resposta i saber si he encertat per tal de decidir el meu següent pas.
+- US-05 [v1.0]: Com a jugador, vull saltar un torn sense respondre per tal d'escoltar un fragment més llarg quan no tinc cap hipòtesi.
+- US-06 [v1.0]: Com a jugador, vull veure la puntuació i la cançó correcta en acabar la partida per tal de conèixer el meu resultat.
+- US-07 [v1.0]: Com a administrador del catàleg, vull carregar les cançons des d'un fitxer CSV per tal de poder ampliar el catàleg sense modificar el codi.
+
+## 3. Models (Mermaid)
+
+### 3.1 Model de dades
+```mermaid
+classDiagram
+    class Canco {
+        +int id
+        +string titol
+        +string artista
+        +string album
+        +int any
+        +string genere
+        +int dificultat
+        +string fitxer
+    }
+    class Partida {
+        +int id
+        +int canco_id
+        +string estat
+        +int punts
+        +string creada
+    }
+    class Intent {
+        +int id
+        +int partida_id
+        +int numero
+        +string tipus
+        +int canco_resposta_id
+        +bool correcte
+    }
+    Canco "1" --> "0..*" Partida : és la solució de
+    Partida "1" *-- "0..5" Intent : registra
+    Canco "0..1" <-- "0..*" Intent : és la resposta de
+```
+Valors: `Partida.estat` és `en_curs`, `guanyada` o `perduda`; `Intent.tipus` és `resposta` o `salt` (un `salt` no té `canco_resposta_id`); `Canco.dificultat` va d'1 a 3 (s'utilitza a partir de la v2.0); `Canco.fitxer` és el nom del MP3 dins de `media/cancons/`; `Partida.creada` és una data i hora ISO 8601; `Intent.numero` va d'1 a 5.
+
+### 3.2 Cicle de vida d'una partida
+```mermaid
+stateDiagram-v2
+    [*] --> en_curs: crear partida
+    en_curs --> en_curs: resposta incorrecta o salt [intents restants > 0]
+    en_curs --> guanyada: resposta correcta
+    en_curs --> perduda: resposta incorrecta o salt [cinquè intent]
+    guanyada --> [*]
+    perduda --> [*]
+```
+
+### 3.3 Seqüència d'un intent de resposta
+```mermaid
+sequenceDiagram
+    actor J as Jugador
+    participant UI as Navegador (joc.js)
+    participant API as API Flask (rutes.py)
+    participant R as Regles (joc.py)
+    participant BD as SQLite (db.py)
+
+    J->>UI: escriu "queen"
+    UI->>API: GET /api/cancons?q=queen
+    API->>BD: cerca per títol o artista
+    BD-->>API: cançons coincidents
+    API-->>UI: llista de suggeriments
+    J->>UI: escull una cançó i prem Enviar
+    UI->>API: POST /api/partides/{id}/intents {canco_id}
+    API->>BD: llegeix la partida i els seus intents
+    BD-->>API: partida en curs, N intents consumits
+    API->>R: avaluar_intent(solució, resposta, N)
+    alt la resposta és correcta
+        R-->>API: guanyada, punts = 1000 - 200 · N
+        API->>BD: desa l'intent i tanca la partida
+        API-->>UI: correcte, punts i cançó revelada
+    else és incorrecta i no era l'últim intent
+        R-->>API: en_curs, durada = 2^(N+1) s
+        API->>BD: desa l'intent
+        API-->>UI: incorrecte, intents restants i nova durada
+        UI->>J: reprodueix el fragment ampliat
+    else és incorrecta i era el cinquè intent
+        R-->>API: perduda, 0 punts
+        API->>BD: desa l'intent i tanca la partida
+        API-->>UI: incorrecte, partida perduda i cançó revelada
+    end
+```
+
+## 4. Requisits
+En aquest apartat, «el sistema» és Song in a Second. Els requisits es redacten amb el patró SOPHIST: *El sistema ha de <proveir a l'actor la capacitat de | ser capaç de | …> <objecte> <condicions>*.
+
+### 4.1 Requisits funcionals: catàleg
+- RF-01 [v1.0]: El sistema ha de guardar les cançons del catàleg (títol, artista, àlbum, any, gènere, dificultat i nom del fitxer d'àudio) en una base de dades SQLite3 local, el fitxer de la qual és `data/song.db`.
+- RF-02 [v1.0]: El sistema ha de proveir a l'administrador del catàleg la capacitat de carregar el catàleg mitjançant el comandament `python src/cataleg.py carregar`, que llegeix `data/cataleg.csv` i substitueix les cançons de la base de dades per les del fitxer, una per fila, i confirma l'operació amb el missatge `Catàleg carregat: <N> cançons.`
+- RF-03 [v1.0]: Si una fila de `data/cataleg.csv` fa referència a un fitxer d'àudio que no existeix a `media/cancons/`, el sistema ha de rebutjar la càrrega mostrant per la sortida d'errors el missatge `Error: fitxer d'àudio inexistent: <fitxer> (fila <F>).`, finalitzar amb el codi de sortida 1 i no modificar la base de dades.
+- RF-04 [v1.0]: Si una fila de `data/cataleg.csv` té un camp buit, un `any` que no és un enter o una `dificultat` fora de l'interval d'1 a 3, el sistema ha de rebutjar la càrrega mostrant per la sortida d'errors el missatge `Error: fila <F> invàlida (<camp>).`, finalitzar amb el codi de sortida 1 i no modificar la base de dades.
+
+### 4.2 Requisits funcionals: partida
+- RF-05 [v1.0]: El sistema ha de proveir al jugador la capacitat de crear una partida mitjançant `POST /api/partides`, que escull una cançó aleatòria del catàleg com a solució i retorna l'`id` de la partida, `estat` igual a `en_curs`, `intents_restants` igual a 5, `durada_actual` igual a 1 i `punts_possibles` igual a 1000.
+- RF-06 [v1.0]: El sistema ha de proveir al jugador la capacitat d'obtenir l'àudio de la cançó solució d'una partida en curs mitjançant `GET /api/partides/<id>/audio`, sense revelar-ne el nom del fitxer, i el reproductor ha de reproduir només el fragment inicial de la durada vigent.
+- RF-07 [v1.0]: El sistema ha de fixar la durada del fragment d'àudio de l'intent número N en 2^(N−1) segons, és a dir, 1, 2, 4, 8 i 16 segons per als intents 1 a 5.
+- RF-08 [v1.0]: El sistema ha de proveir al jugador la capacitat de cercar cançons mitjançant `GET /api/cancons?q=<text>`, que retorna com a màxim 8 cançons (`id`, `titol` i `artista`) amb el text contingut en el títol o en l'artista, sense distingir majúscules de minúscules ni accents, ordenades alfabèticament pel títol; si `q` té menys de 2 caràcters, la llista retornada és buida.
+- RF-09 [v1.0]: Quan el jugador envia mitjançant `POST /api/partides/<id>/intents` l'identificador de la cançó solució, el sistema ha de marcar la partida com a `guanyada`, assignar-li la puntuació de l'intent actual i retornar `correcte` igual a `true`, els `punts` i la cançó revelada.
+- RF-10 [v1.0]: Quan el jugador envia l'identificador d'una cançó que no és la solució i li queden intents, el sistema ha de registrar l'intent, mantenir la partida `en_curs` i retornar `correcte` igual a `false`, els `intents_restants` i la `durada_actual` del fragment següent.
+- RF-11 [v1.0]: El sistema ha de proveir al jugador la capacitat de saltar un torn mitjançant `POST /api/partides/<id>/salts`, que consumeix un intent sense resposta i retorna els `intents_restants` i la `durada_actual` del fragment següent.
+- RF-12 [v1.0]: Quan l'intent cinquè acaba sense encert (per resposta incorrecta o per salt), el sistema ha de marcar la partida com a `perduda`, assignar-li 0 punts i retornar la cançó solució revelada.
+- RF-13 [v1.0]: El sistema ha de calcular la puntuació d'una partida guanyada a l'intent número N com 1000 − 200·(N − 1) punts, és a dir, 1000, 800, 600, 400 i 200 punts.
+- RF-14 [v1.0]: Si el jugador envia una resposta o un salt a una partida que ja no està `en_curs`, el sistema ha de rebutjar l'operació amb el codi HTTP 409 i el missatge `Error: la partida ja ha acabat.`
+- RF-15 [v1.0]: Si l'identificador de partida indicat en una petició no correspon a cap partida, el sistema ha de respondre amb el codi HTTP 404 i el missatge `Error: no existeix cap partida amb ID <id>.`
+- RF-16 [v1.0]: El sistema ha de proveir al jugador la capacitat de consultar una partida mitjançant `GET /api/partides/<id>`, que retorna `estat`, `intents_restants`, `durada_actual`, `punts_possibles` i la llista d'intents fets (número, tipus, `correcte` i, si és una resposta, el títol i l'artista de la cançó enviada); la cançó solució només s'ha d'incloure quan la partida no està `en_curs`.
+- RF-17 [v1.0]: Si la cançó enviada en una resposta no existeix al catàleg, el sistema ha de rebutjar la resposta amb el codi HTTP 400 i el missatge `Error: no existeix cap cançó amb ID <id>.` sense consumir cap intent.
+
+### 4.3 Requisits funcionals: interfície d'usuari
+- RF-18 [v1.0]: El sistema ha de mostrar a la pàgina d'inici (`GET /`) un botó «Nova partida» i, un cop creada la partida, una pantalla de joc que ha de contenir el reproductor amb una línia de temps de 5 segments (1, 2, 4, 8 i 16 s), l'indicador d'intent actual de la forma `Intent N / 5`, l'historial d'intents, un camp de cerca amb la llista de suggeriments i els botons «Saltar» i «Enviar».
+- RF-19 [v1.0]: Quan la partida acaba, el sistema ha de mostrar una pantalla de resultat amb el missatge `Correcte!` o `Partida perduda`, el títol, l'artista, l'àlbum i l'any de la cançó solució, la puntuació obtinguda i un botó «Nova cançó».
+
+### 4.4 Requisits no funcionals
+- RNF-01 [v1.0]: El sistema ha d'utilitzar únicament la biblioteca estàndard de Python 3.11, Flask i, per als tests, `pytest`.
+- RNF-02 [v1.0]: El sistema ha de desar totes les dades persistents en un únic fitxer SQLite3, `data/song.db`, que es crea automàticament si no existeix.
+- RNF-03 [v1.0]: Si es produeix un error en una petició a l'API, el sistema ha de respondre amb un codi HTTP 4xx i un cos JSON de la forma `{"error": "<missatge>"}`.
+- RNF-04 [v1.0]: El sistema ha de llegir `data/cataleg.csv` i escriure tots els seus textos en codificació UTF-8.
+- RNF-05 [v1.0]: Mentre una partida està `en_curs`, el sistema no ha d'incloure en cap resposta de l'API el títol, l'artista, l'àlbum, l'any ni el nom del fitxer de la cançó solució.
+- RNF-06 [v1.0]: El sistema ha de ser capaç de carregar i cercar un catàleg de com a mínim 100 cançons i de respondre a cada petició de l'API en menys de 500 ms.
+
+### 4.5 Contracte de l'API
+| Mètode i ruta | Cos | Resposta correcta | Requisits |
+|---------------|-----|-------------------|-----------|
+| `POST /api/partides` | — | 201 `{id, estat, intents_restants, durada_actual, punts_possibles}` | RF-05 |
+| `GET /api/partides/<id>` | — | 200 estat de la partida | RF-16 |
+| `GET /api/partides/<id>/audio` | — | 200 `audio/mpeg` | RF-06 |
+| `POST /api/partides/<id>/intents` | `{canco_id}` | 200 `{correcte, estat, intents_restants, durada_actual, punts, canco}` | RF-09, RF-10, RF-12 |
+| `POST /api/partides/<id>/salts` | — | 200 `{estat, intents_restants, durada_actual, punts, canco}` | RF-11, RF-12 |
+| `GET /api/cancons?q=<text>` | — | 200 `[{id, titol, artista}]` | RF-08 |
+
+## 5. Criteris d'acceptació i proves (Gherkin scenarios)
+Convencions: «el catàleg conté» significa que la taula de cançons té aquests registres; `T` és la cançó solució d'una partida; «intents consumits» és el nombre d'intents ja registrats.
+
+### 5.1 Catàleg
+- GS-16 [v1.0]: Càrrega correcta del catàleg (verifica RF-01, RF-02, RNF-04)
+  Atès que `data/cataleg.csv` conté 3 cançons amb camps vàlids i els seus 3 fitxers MP3 existeixen a `media/cancons/`
+  quan l'administrador executa `python src/cataleg.py carregar`
+  aleshores el sistema mostra `Catàleg carregat: 3 cançons.`
+  i el codi de sortida és 0
+  i la base de dades conté exactament aquestes 3 cançons.
+
+- GS-17 [v1.0]: Fitxer d'àudio inexistent al CSV (verifica RF-03)
+  Atès que `data/cataleg.csv` conté una cançó amb `fitxer` igual a `falta.mp3` a la fila 2 i aquest fitxer no existeix
+  quan l'administrador executa `python src/cataleg.py carregar`
+  aleshores el sistema mostra per la sortida d'errors `Error: fitxer d'àudio inexistent: falta.mp3 (fila 2).`
+  i el codi de sortida és 1
+  i la base de dades no canvia.
+
+- GS-20 [v1.0]: Fila del CSV invàlida (verifica RF-04)
+  Atès que `data/cataleg.csv` conté una fila 3 amb un camp invàlid
+  quan l'administrador executa `python src/cataleg.py carregar`
+  aleshores el sistema mostra per la sortida d'errors `Error: fila 3 invàlida (<camp>).`
+  i el codi de sortida és 1
+  i la base de dades no canvia.
+    Exemples:
+    | fila 3 amb el defecte                 | camp      |
+    | `titol` buit                          | titol     |
+    | `any` igual a `mil`                   | any       |
+    | `dificultat` igual a 4                | dificultat |
+    | `dificultat` igual a 0                | dificultat |
+
+- GS-21 [v1.0]: Catàleg de 100 cançons (verifica RNF-06)
+  Atès que el catàleg conté 100 cançons
+  quan el jugador crea una partida i cerca `a`
+  aleshores cada resposta de l'API triga menys de 500 ms
+  i la cerca retorna com a màxim 8 cançons.
+
+### 5.2 Partida
+- GS-01 [v1.0]: Creació d'una partida (verifica RF-05, RNF-05)
+  Atès que el catàleg conté 3 cançons
+  quan el jugador envia `POST /api/partides`
+  aleshores el sistema respon 201
+  i el cos conté `estat` `en_curs`, `intents_restants` 5, `durada_actual` 1 i `punts_possibles` 1000
+  i el cos no conté cap dada de la cançó solució.
+
+- GS-02 [v1.0]: Durada del fragment segons l'intent (verifica RF-07)
+  Atès que hi ha una partida en curs amb `<N>` intents consumits
+  quan el jugador consulta la partida
+  aleshores `durada_actual` és `<durada>`.
+    Exemples:
+    | N | durada |
+    | 0 | 1      |
+    | 1 | 2      |
+    | 2 | 4      |
+    | 3 | 8      |
+    | 4 | 16     |
+
+- GS-15 [v1.0]: Àudio d'una partida (verifica RF-06)
+  Atès que hi ha una partida en curs
+  quan el jugador envia `GET /api/partides/<id>/audio`
+  aleshores el sistema respon 200 amb el tipus `audio/mpeg`
+  i el cos és el contingut del fitxer MP3 de la cançó solució
+  i cap capçalera ni ruta de la resposta conté el títol, l'artista ni el nom del fitxer.
+
+- GS-03 [v1.0]: Cerca amb coincidències (verifica RF-08)
+  Atès que el catàleg conté 'Bohemian Rhapsody' de 'Queen', 'Dancing Queen' d''ABBA' i 'Stayin' Alive' de 'Bee Gees'
+  quan el jugador envia `GET /api/cancons?q=queen`
+  aleshores el sistema retorna 'Bohemian Rhapsody' i 'Dancing Queen', per aquest ordre,
+  i cada resultat conté `id`, `titol` i `artista`.
+
+- GS-04 [v1.0]: Cerca sense coincidències o amb text massa curt (verifica RF-08)
+  Atès que el catàleg conté 'Bohemian Rhapsody' de 'Queen'
+  quan el jugador envia `GET /api/cancons?q=<text>`
+  aleshores el sistema retorna una llista buida.
+    Exemples:
+    | text   | motiu                       |
+    | zzzz   | cap cançó coincideix        |
+    | b      | menys de 2 caràcters        |
+    | (buit) | text buit                   |
+
+- GS-05 [v1.0]: Encert al primer intent (verifica RF-09, RF-13)
+  Atès que hi ha una partida en curs amb 0 intents consumits
+  quan el jugador envia com a resposta l'`id` de la cançó solució
+  aleshores el sistema retorna `correcte` `true`, `estat` `guanyada` i `punts` 1000
+  i la resposta inclou la cançó revelada.
+
+- GS-06 [v1.0]: Puntuació segons l'intent de l'encert (verifica RF-13)
+  Atès que hi ha una partida en curs amb `<N>` intents fallits consumits
+  quan el jugador envia com a resposta l'`id` de la cançó solució
+  aleshores el sistema retorna `punts` igual a `<punts>`.
+    Exemples:
+    | N | punts |
+    | 0 | 1000  |
+    | 1 | 800   |
+    | 2 | 600   |
+    | 3 | 400   |
+    | 4 | 200   |
+
+- GS-07 [v1.0]: Resposta incorrecta amb intents restants (verifica RF-10)
+  Atès que hi ha una partida en curs amb 0 intents consumits
+  quan el jugador envia com a resposta l'`id` d'una cançó que no és la solució
+  aleshores el sistema retorna `correcte` `false`, `estat` `en_curs`, `intents_restants` 4 i `durada_actual` 2
+  i la consulta de la partida inclou aquest intent a l'historial amb el títol i l'artista de la cançó enviada.
+
+- GS-08 [v1.0]: Saltar un torn (verifica RF-11)
+  Atès que hi ha una partida en curs amb 1 intent consumit
+  quan el jugador envia `POST /api/partides/<id>/salts`
+  aleshores el sistema retorna `estat` `en_curs`, `intents_restants` 3 i `durada_actual` 4
+  i la consulta de la partida inclou un intent de tipus `salt` sense cançó enviada.
+
+- GS-09 [v1.0]: Partida perduda al cinquè intent (verifica RF-12)
+  Atès que hi ha una partida en curs amb 4 intents fallits consumits
+  quan el jugador `<acció>`
+  aleshores el sistema retorna `estat` `perduda` i `punts` 0
+  i la resposta inclou la cançó solució revelada.
+    Exemples:
+    | acció                                              |
+    | envia l'`id` d'una cançó que no és la solució      |
+    | envia `POST /api/partides/<id>/salts`              |
+
+- GS-10 [v1.0]: Partida ja acabada (verifica RF-14, RNF-03)
+  Atès que hi ha una partida `guanyada`
+  quan el jugador envia una resposta o un salt a aquesta partida
+  aleshores el sistema respon 409 amb el cos `{"error": "Error: la partida ja ha acabat."}`
+  i la partida no canvia.
+
+- GS-11 [v1.0]: Partida inexistent (verifica RF-15, RNF-03)
+  Atès que no existeix cap partida amb ID 99
+  quan el jugador envia `GET /api/partides/99`, `POST /api/partides/99/intents` o `POST /api/partides/99/salts`
+  aleshores el sistema respon 404 amb el cos `{"error": "Error: no existeix cap partida amb ID 99."}`
+
+- GS-12 [v1.0]: Una partida en curs no revela la cançó (verifica RF-16, RNF-05)
+  Atès que hi ha una partida en curs amb 1 intent consumit
+  quan el jugador consulta la partida
+  aleshores el cos conté `estat` `en_curs` i l'historial d'intents
+  i el cos no conté el camp `canco`
+  i el text de la resposta no conté el títol, l'artista, l'àlbum, l'any ni el fitxer de la cançó solució.
+
+- GS-13 [v1.0]: Una partida acabada revela la cançó (verifica RF-16)
+  Atès que hi ha una partida `perduda`
+  quan el jugador consulta la partida
+  aleshores el cos conté `estat` `perduda` i el camp `canco` amb el títol, l'artista, l'àlbum i l'any de la cançó solució.
+
+- GS-14 [v1.0]: Resposta amb una cançó inexistent (verifica RF-17, RNF-03)
+  Atès que hi ha una partida en curs amb 0 intents consumits
+  quan el jugador envia com a resposta l'`id` 9999 que no és al catàleg
+  aleshores el sistema respon 400 amb el cos `{"error": "Error: no existeix cap cançó amb ID 9999."}`
+  i la partida continua amb 0 intents consumits.
+
+### 5.3 Interfície d'usuari
+- GS-18 [v1.0]: Pantalla d'inici i de joc (verifica RF-18)
+  Atès que el catàleg conté cançons
+  quan el jugador obre `GET /`
+  aleshores la pàgina conté el botó «Nova partida»
+  i la pantalla de joc conté el reproductor amb 5 segments, l'indicador `Intent 1 / 5`, l'historial d'intents, el camp de cerca i els botons «Saltar» i «Enviar».
+
+- GS-19 [v1.0]: Pantalla de resultat (verifica RF-19)
+  Atès que hi ha una partida `guanyada` amb 800 punts
+  quan el jugador obre la pantalla de resultat d'aquesta partida
+  aleshores la pàgina mostra `Correcte!`, el títol, l'artista, l'àlbum i l'any de la cançó, `800` punts i el botó «Nova cançó».
+
+### 5.4 Requisits no funcionals
+- GS-22 [v1.0]: Format dels errors de l'API (verifica RNF-03)
+  Atès que el jugador envia una petició que provoca un error de l'API (partida inexistent, partida acabada o cançó inexistent)
+  quan el sistema respon
+  aleshores el codi HTTP és 404, 409 o 400 segons l'error
+  i el cos és un JSON amb l'única clau `error`.
+
+## 6. Glossari
+- **Cançó solució**: cançó que el jugador ha d'endevinar en una partida; la tria el sistema aleatòriament en crear-la.
+- **Partida en curs**: partida amb estat `en_curs`; admet respostes i salts.
+- **Intent**: acció del jugador que consumeix un dels 5 torns d'una partida, ja sigui una resposta o un salt.
+- **Intent consumit**: intent ja registrat; l'intent actual és el número N = intents consumits + 1.
+- **Salt**: intent sense resposta; consumeix un torn i amplia el fragment igual que una resposta incorrecta.
+- **Fragment**: part inicial de l'àudio de la cançó solució, de 2^(N−1) segons a l'intent N.
+- **Puntuació**: 1000 − 200·(N − 1) punts si s'encerta a l'intent N, i 0 punts si la partida es perd.
+- **Catàleg**: conjunt de cançons de la base de dades; es carrega des de `data/cataleg.csv`.
+- **Suggeriment**: cançó retornada pel cercador per al text escrit pel jugador.
+
+## 7. Matriu de traçabilitat
+| Història | Requisits | Escenaris | Tasques |
+|----------|-----------|-----------|---------|
+| US-01 | RF-05, RF-18 | GS-01, GS-18 | 1.4, 1.8 |
+| US-02 | RF-06, RF-07 | GS-02, GS-15 | 1.3, 1.5, 1.8 |
+| US-03 | RF-08 | GS-03, GS-04 | 1.7, 1.8 |
+| US-04 | RF-09, RF-10, RF-13, RF-14, RF-15, RF-17 | GS-05, GS-06, GS-07, GS-10, GS-11, GS-14 | 1.3, 1.6 |
+| US-05 | RF-11, RF-12 | GS-08, GS-09 | 1.6 |
+| US-06 | RF-16, RF-19 | GS-12, GS-13, GS-19 | 1.4, 1.9 |
+| US-07 | RF-01, RF-02, RF-03, RF-04 | GS-16, GS-17, GS-20 | 1.1, 1.2 |
+| (transversal) | RNF-01..RNF-06 | GS-01, GS-12, GS-21, GS-22 | 1.1, 1.4, 1.10 |
+
+Les tasques de la v1.0 es validen finalment a la tasca 1.10.
