@@ -40,7 +40,7 @@
 
 ## Restriccions de Desenvolupament
 - No instal·lis llibreries externes no autoritzades (només `flask` i `pytest`).
-- Només es pot modificar `src/`, `test/`, `tools/`, `data/cataleg.csv`, `data/font_cataleg.csv`, `data/anys_originals.csv`, `docs/img/` i els fitxers `AGENTS.md`, `SPECIFICATIONS.md`, `TASKS.md`, `README.md`, `repositori.txt` i `instruccions.txt`.
+- Només es pot modificar `src/`, `test/`, `tools/`, `data/cataleg.csv`, `data/font_cataleg.csv`, `docs/img/` i els fitxers `AGENTS.md`, `SPECIFICATIONS.md`, `TASKS.md`, `README.md`, `repositori.txt` i `instruccions.txt`.
 - Mai modifiquis `requirements.txt` ni el contingut de `media/cancons/`.
 - Mai ometis, esborris ni desactivis un test que falla per fer-lo passar: corregeix el codi.
 - Mai enviïs al client el títol, l'artista, l'àlbum, l'any ni el fitxer de la cançó secreta mentre la partida és en curs.

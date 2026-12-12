@@ -1,10 +1,10 @@
 """Genera `data/cataleg.csv` a partir del full del grup i dels àudios (RF-02).
 
-El full del grup (`data/font_cataleg.csv`) porta cançó, artista, dècada, gènere i
-nivell. L'aplicació necessita a més l'àlbum, l'any i el fitxer d'àudio: el fitxer
-es busca a `media/cancons/` pel títol, l'àlbum es llegeix de les etiquetes del
-fitxer M4A i l'any ve de `data/anys_originals.csv` o, si no hi és, de l'etiqueta
-de l'àudio quan cau dins de la dècada indicada al full.
+El full del grup (`data/font_cataleg.csv`) porta cançó, artista, àlbum, any, dècada,
+gènere i nivell. L'aplicació necessita a més el fitxer d'àudio, que es busca a
+`media/cancons/` pel títol. Si el full no porta l'àlbum o l'any d'una cançó, l'àlbum
+es llegeix de les etiquetes del fitxer M4A i l'any ve de `data/anys_originals.csv`
+(si existeix) o, si no hi és, de l'etiqueta de l'àudio quan cau dins de la dècada.
 
 Ús: python tools/construir_cataleg.py
 """
@@ -162,14 +162,21 @@ def construir(font=FONT, audio=AUDIO, anys=None):
                 avisos.append(f"sense àudio: {titol} ({artista})")
                 continue
             etiquetes = etiquetes_m4a(audio / fitxer) if fitxer.lower().endswith(".m4a") else {}
-            any_cancio = any_de(
-                titol, artista, fila["Dècada"], etiquetes.get("\xa9day", "")[:4], anys
+            any_full = (fila.get("Any") or "").strip()
+            any_cancio = (
+                int(any_full)
+                if any_full.isdigit()
+                else any_de(
+                    titol, artista, fila["Dècada"], etiquetes.get("\xa9day", "")[:4], anys
+                )
             )
             if any_cancio is None:
                 avisos.append(f"sense any: {titol} ({artista})")
                 continue
             nivell = NIVELLS[fila["Dificultat"].strip().lower()]
-            album = netejar_album(etiquetes.get("\xa9alb", "")) or "Single"
+            album = (fila.get("Àlbum") or "").strip() or (
+                netejar_album(etiquetes.get("\xa9alb", "")) or "Single"
+            )
             files.append((titol, artista, album, any_cancio, fila["Gènere"].strip(), nivell, fitxer))
     return files, avisos
 

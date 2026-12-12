@@ -93,3 +93,25 @@ def test_construir_genera_les_files_del_catalog_i_avisa_dels_problemes(tmp_path)
         ("Star", "Earth, Wind & Fire", "Single", 1979, "Funk / Soul / Disco", 3, "Star - Earth, Wind & Fire.mp3"),
     ]
     assert avisos == ["sense àudio: Sense Audio (The Beatles)", "sense any: Sense Any (Algú)"]
+
+
+def test_l_album_i_l_any_del_full_manen_sobre_les_etiquetes_i_la_taula(tmp_path):
+    """RF-02: si el full porta `Àlbum` i `Any`, s'usen tal qual; la resta, amb alternativa."""
+    audio = tmp_path / "audio"
+    audio.mkdir()
+    (audio / "Hey Jude - The Beatles.mp3").write_bytes(b"x")
+    (audio / "Star - Earth, Wind & Fire.mp3").write_bytes(b"x")
+    font = tmp_path / "font.csv"
+    font.write_text(
+        "Cançó,Artista,Àlbum,Any,Dècada,Gènere,Dificultat\n"
+        "Hey Jude,The Beatles,Hey Jude (single),1968,60s,Rock,Recopilatori\n"
+        "Star,\"Earth, Wind & Fire\",,,70s,Funk,Oient fidel\n",
+        encoding="utf-8-sig",
+    )
+    anys = {(eina.normalitzar("Star"), eina.normalitzar("Earth, Wind & Fire")): 1979}
+
+    files, avisos = eina.construir(font, audio, anys)
+
+    assert files[0][2:4] == ("Hey Jude (single)", 1968)
+    assert files[1][2:4] == ("Single", 1979)
+    assert avisos == []
