@@ -162,12 +162,21 @@ def validar_filtres(cos):
     return filtres
 
 
+def generes_de(genere):
+    """Gèneres individuals d'un camp `genere`, separats per `/` (RF-35).
+
+    `"Funk / Soul"` dona `["Funk", "Soul"]`; un gènere sense separadors, ell sol.
+    """
+    return [part.strip() for part in genere.split("/") if part.strip()]
+
+
 def filtrar_cancons(cancons, filtres):
     """Retorna les cançons que compleixen tots els filtres (RF-20).
 
     `cancons` són files amb `genere`, `artista`, `any` i `dificultat`. El
-    gènere i l'artista es comparen sense majúscules ni accents; una dècada
-    inclou els seus deu anys i una dificultat N inclou els nivells 1 a N.
+    gènere (un dels de la cançó, RF-35) i l'artista es comparen sense majúscules
+    ni accents; una dècada inclou els seus deu anys i una dificultat N inclou
+    els nivells 1 a N.
     """
     genere = filtres.get("genere")
     artista = filtres.get("artista")
@@ -176,7 +185,7 @@ def filtrar_cancons(cancons, filtres):
     return [
         canco
         for canco in cancons
-        if (genere is None or normalitzar_text(canco["genere"]) == normalitzar_text(genere))
+        if (genere is None or normalitzar_text(genere) in map(normalitzar_text, generes_de(canco["genere"])))
         and (artista is None or normalitzar_text(canco["artista"]) == normalitzar_text(artista))
         and (decada is None or decada <= canco["any"] < decada + 10)
         and (dificultat is None or canco["dificultat"] <= dificultat)
@@ -212,7 +221,7 @@ def opcions_de_filtres(cancons):
         return [unics[clau] for clau in sorted(unics)]
 
     return {
-        "generes": ordenar(canco["genere"] for canco in cancons),
+        "generes": ordenar(g for canco in cancons for g in generes_de(canco["genere"])),
         "decades": sorted({canco["any"] // 10 * 10 for canco in cancons}),
         "artistes": ordenar(canco["artista"] for canco in cancons),
         "nivells": [{"nivell": nivell, "nom": nom} for nivell, nom in NIVELLS.items()],
