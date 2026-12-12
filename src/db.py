@@ -64,15 +64,28 @@ def titols_i_artistes(connexio):
     return connexio.execute("SELECT id, titol, artista FROM canco").fetchall()
 
 
-def crear_partida(connexio, canco_id, creada):
-    """Crea una partida en curs amb la cançó solució indicada (RF-05).
+def cancons_per_filtrar(connexio):
+    """Retorna els camps de cada cançó que els filtres consulten (RF-20)."""
+    return connexio.execute(
+        "SELECT id, artista, genere, any, dificultat FROM canco ORDER BY id"
+    ).fetchall()
 
-    `creada` és la data i hora ISO 8601. Retorna l'ID de la partida.
+
+def crear_partida(connexio, canco_id, creada, filtres=None):
+    """Crea una partida en curs amb la cançó solució indicada (RF-05, RF-20).
+
+    `creada` és la data i hora ISO 8601 i `filtres`, el diccionari de
+    `joc.validar_filtres` (o None). Retorna l'ID de la partida.
     """
+    filtres = filtres or {}
     with connexio:
         cursor = connexio.execute(
-            "INSERT INTO partida (canco_id, creada) VALUES (?, ?)",
-            (canco_id, creada),
+            "INSERT INTO partida (canco_id, creada, filtre_genere, filtre_decada, "
+            "filtre_artista, filtre_dificultat) VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                canco_id, creada, filtres.get("genere"), filtres.get("decada"),
+                filtres.get("artista"), filtres.get("dificultat"),
+            ),
         )
     return cursor.lastrowid
 

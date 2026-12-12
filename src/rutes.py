@@ -85,13 +85,16 @@ def serialitzar_partida(partida, intents):
 
 @bp.post("/api/partides")
 def crear_partida():
-    """Crea una partida amb una cançó aleatòria del catàleg (RF-05)."""
-    ids = db.ids_cancons(connexio())
-    if not ids:
+    """Crea una partida amb una cançó aleatòria, filtrada si cal (RF-05, RF-20..RF-22)."""
+    filtres = joc.validar_filtres(request.get_json(silent=True))
+    if not db.ids_cancons(connexio()):
         raise ErrorJoc("Error: el catàleg està buit.", 409)
-    canco_id = current_app.config["RNG"].choice(ids)
+    candidates = joc.filtrar_cancons(db.cancons_per_filtrar(connexio()), filtres)
+    if not candidates:
+        raise ErrorJoc("Error: cap cançó coincideix amb els filtres.", 409)
+    canco_id = current_app.config["RNG"].choice(candidates)["id"]
     creada = datetime.now().isoformat(timespec="seconds")
-    partida_id = db.crear_partida(connexio(), canco_id, creada)
+    partida_id = db.crear_partida(connexio(), canco_id, creada, filtres)
     partida = db.obtenir_partida(connexio(), partida_id)
     cos = serialitzar_partida(partida, [])
     return jsonify({
