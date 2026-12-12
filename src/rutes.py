@@ -52,20 +52,41 @@ def serialitzar_canco(fila):
     }
 
 
+def filtres_de_partida(partida):
+    """Filtres amb què es va crear la partida, en el format de `joc.validar_filtres`."""
+    return {camp: partida[f"filtre_{camp}"] for camp in joc.CAMPS_FILTRE}
+
+
+def valors_de_pistes(solucio, tipus_demanats):
+    """Pistes ja demanades amb el valor de la cançó solució que revelen (RF-24)."""
+    return [{"tipus": tipus, "valor": solucio[tipus]} for tipus in tipus_demanats]
+
+
 def serialitzar_partida(partida, intents):
     """Estat públic d'una partida (RF-16, RNF-05).
 
-    La cançó solució només s'inclou quan la partida ja no és en curs.
+    La cançó solució només s'inclou quan la partida ja no és en curs; abans,
+    només es revelen els valors de les pistes que el jugador ha demanat.
     """
     en_curs = partida["estat"] == joc.ESTAT_EN_CURS
     consumits = len(intents)
+    solucio = db.obtenir_canco(connexio(), partida["canco_id"])
+    tipus_demanats = db.pistes_de_partida(connexio(), partida["id"])
+    filtres = filtres_de_partida(partida)
     cos = {
         "id": partida["id"],
         "estat": partida["estat"],
         "punts": partida["punts"],
         "intents_restants": joc.MAX_INTENTS - consumits,
         "durada_actual": joc.durada_fragment(consumits + 1) if en_curs else None,
-        "punts_possibles": joc.punts_intent(consumits + 1) if en_curs else None,
+        "punts_possibles": (
+            joc.punts_intent(consumits + 1, len(tipus_demanats)) if en_curs else None
+        ),
+        "filtres": filtres,
+        "pistes": valors_de_pistes(solucio, tipus_demanats),
+        "pistes_disponibles": (
+            joc.pistes_disponibles(tipus_demanats, filtres) if en_curs else []
+        ),
         "intents": [
             {
                 "numero": intent["numero"],
@@ -78,7 +99,6 @@ def serialitzar_partida(partida, intents):
         ],
     }
     if not en_curs:
-        solucio = db.obtenir_canco(connexio(), partida["canco_id"])
         cos["canco"] = serialitzar_canco(solucio)
     return cos
 
@@ -149,7 +169,10 @@ def registrar_intent(partida, resposta_id):
         raise ErrorJoc(f"Error: no existeix cap cançó amb ID {resposta_id}.", 400)
 
     consumits = len(db.intents_de_partida(connexio(), partida["id"]))
-    resultat = joc.avaluar_intent(partida["canco_id"], resposta_id, consumits)
+    pistes_usades = len(db.pistes_de_partida(connexio(), partida["id"]))
+    resultat = joc.avaluar_intent(
+        partida["canco_id"], resposta_id, consumits, pistes_usades
+    )
     db.desar_intent(
         connexio(), partida["id"], consumits + 1, resposta_id,
         resultat.correcte, resultat.estat, resultat.punts,
@@ -185,6 +208,37 @@ def enviar_intent(partida_id):
 def saltar_torn(partida_id):
     """Consumeix un intent sense resposta (RF-11)."""
     return jsonify(registrar_intent(partida_en_curs(partida_id), None))
+
+
+@bp.post("/api/partides/<int:partida_id>/pistes")
+def demanar_pista(partida_id):
+    """Revela una dada de la solució a canvi de 100 punts (RF-24, RF-25, RF-26).
+
+    Demanar una pista ja demanada retorna el mateix valor sense cost nou.
+    """
+    partida = partida_en_curs(partida_id)
+    cos_peticio = request.get_json(silent=True)
+    tipus = cos_peticio.get("tipus") if isinstance(cos_peticio, dict) else None
+    if tipus not in joc.TIPUS_PISTES:
+        raise ErrorJoc("Error: tipus de pista invàlid.", 400)
+
+    demanades = db.pistes_de_partida(connexio(), partida_id)
+    if tipus not in demanades:
+        if tipus not in joc.pistes_disponibles(demanades, filtres_de_partida(partida)):
+            raise ErrorJoc(
+                "Error: la pista de l'artista no està disponible amb el filtre d'artista.",
+                409,
+            )
+        db.desar_pista(connexio(), partida_id, tipus)
+        demanades.append(tipus)
+
+    solucio = db.obtenir_canco(connexio(), partida["canco_id"])
+    consumits = len(db.intents_de_partida(connexio(), partida_id))
+    return jsonify({
+        "tipus": tipus,
+        "valor": solucio[tipus],
+        "punts_possibles": joc.punts_intent(consumits + 1, len(demanades)),
+    })
 
 
 @bp.get("/api/cancons")

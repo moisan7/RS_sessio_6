@@ -115,6 +115,22 @@ def intents_de_partida(connexio, partida_id):
     ).fetchall()
 
 
+def pistes_de_partida(connexio, partida_id):
+    """Retorna els tipus de pista que la partida ja ha demanat, per ordre (RF-24)."""
+    files = connexio.execute(
+        "SELECT tipus FROM pista_usada WHERE partida_id = ? ORDER BY id", (partida_id,)
+    ).fetchall()
+    return [fila["tipus"] for fila in files]
+
+
+def desar_pista(connexio, partida_id, tipus):
+    """Registra que la partida ha demanat una pista d'aquest tipus (RF-24)."""
+    with connexio:
+        connexio.execute(
+            "INSERT INTO pista_usada (partida_id, tipus) VALUES (?, ?)", (partida_id, tipus)
+        )
+
+
 def desar_intent(connexio, partida_id, numero, canco_resposta_id, correcte, estat, punts):
     """Registra un intent i actualitza l'estat de la partida en una transacció.
 
