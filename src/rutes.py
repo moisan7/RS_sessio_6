@@ -1,0 +1,102 @@
+"""Rutes HTTP de Song in a Second: API JSON de la partida (RF-05, RF-15, RF-16).
+
+Aquest mòdul només tradueix HTTP; les regles són a `joc.py` i l'SQL a `db.py`.
+"""
+
+from datetime import datetime
+
+from flask import Blueprint, current_app, g, jsonify
+
+import db
+import joc
+from models import ErrorJoc
+
+bp = Blueprint("joc", __name__)
+
+
+def connexio():
+    """Retorna la connexió a la base de dades de la petició actual."""
+    if "connexio" not in g:
+        g.connexio = db.connectar(current_app.config["BASE_DADES"])
+    return g.connexio
+
+
+def tancar_connexio(_error=None):
+    """Tanca la connexió de la petició en acabar-la."""
+    obertes = g.pop("connexio", None)
+    if obertes is not None:
+        obertes.close()
+
+
+def partida_o_404(partida_id):
+    """Retorna la partida o llança l'error 404 de RF-15."""
+    partida = db.obtenir_partida(connexio(), partida_id)
+    if partida is None:
+        raise ErrorJoc(f"Error: no existeix cap partida amb ID {partida_id}.", 404)
+    return partida
+
+
+def serialitzar_canco(fila):
+    """Dades de la cançó que es revelen en acabar la partida (RF-16)."""
+    return {
+        "titol": fila["titol"],
+        "artista": fila["artista"],
+        "album": fila["album"],
+        "any": fila["any"],
+    }
+
+
+def serialitzar_partida(partida, intents):
+    """Estat públic d'una partida (RF-16, RNF-05).
+
+    La cançó solució només s'inclou quan la partida ja no és en curs.
+    """
+    en_curs = partida["estat"] == joc.ESTAT_EN_CURS
+    consumits = len(intents)
+    cos = {
+        "id": partida["id"],
+        "estat": partida["estat"],
+        "punts": partida["punts"],
+        "intents_restants": joc.MAX_INTENTS - consumits,
+        "durada_actual": joc.durada_fragment(consumits + 1) if en_curs else None,
+        "punts_possibles": joc.punts_intent(consumits + 1) if en_curs else None,
+        "intents": [
+            {
+                "numero": intent["numero"],
+                "tipus": intent["tipus"],
+                "correcte": bool(intent["correcte"]),
+                "titol": intent["titol"],
+                "artista": intent["artista"],
+            }
+            for intent in intents
+        ],
+    }
+    if not en_curs:
+        solucio = db.obtenir_canco(connexio(), partida["canco_id"])
+        cos["canco"] = serialitzar_canco(solucio)
+    return cos
+
+
+@bp.post("/api/partides")
+def crear_partida():
+    """Crea una partida amb una cançó aleatòria del catàleg (RF-05)."""
+    ids = db.ids_cancons(connexio())
+    if not ids:
+        raise ErrorJoc("Error: el catàleg està buit.", 409)
+    canco_id = current_app.config["RNG"].choice(ids)
+    creada = datetime.now().isoformat(timespec="seconds")
+    partida_id = db.crear_partida(connexio(), canco_id, creada)
+    partida = db.obtenir_partida(connexio(), partida_id)
+    cos = serialitzar_partida(partida, [])
+    return jsonify({
+        camp: cos[camp]
+        for camp in ("id", "estat", "intents_restants", "durada_actual", "punts_possibles")
+    }), 201
+
+
+@bp.get("/api/partides/<int:partida_id>")
+def consultar_partida(partida_id):
+    """Retorna l'estat de la partida, sense la solució si és en curs (RF-16)."""
+    partida = partida_o_404(partida_id)
+    intents = db.intents_de_partida(connexio(), partida_id)
+    return jsonify(serialitzar_partida(partida, intents))

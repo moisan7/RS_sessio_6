@@ -39,6 +39,50 @@ def substituir_cataleg(connexio, cancons):
         )
 
 
+def ids_cancons(connexio):
+    """Retorna els ID de totes les cançons del catàleg, ordenats (RF-05)."""
+    files = connexio.execute("SELECT id FROM canco ORDER BY id").fetchall()
+    return [fila["id"] for fila in files]
+
+
+def obtenir_canco(connexio, canco_id):
+    """Retorna la fila de la cançó o None si no existeix (RF-16, RF-17)."""
+    return connexio.execute("SELECT * FROM canco WHERE id = ?", (canco_id,)).fetchone()
+
+
+def crear_partida(connexio, canco_id, creada):
+    """Crea una partida en curs amb la cançó solució indicada (RF-05).
+
+    `creada` és la data i hora ISO 8601. Retorna l'ID de la partida.
+    """
+    with connexio:
+        cursor = connexio.execute(
+            "INSERT INTO partida (canco_id, creada) VALUES (?, ?)",
+            (canco_id, creada),
+        )
+    return cursor.lastrowid
+
+
+def obtenir_partida(connexio, partida_id):
+    """Retorna la fila de la partida o None si no existeix (RF-15, RF-16)."""
+    return connexio.execute(
+        "SELECT * FROM partida WHERE id = ?", (partida_id,)
+    ).fetchone()
+
+
+def intents_de_partida(connexio, partida_id):
+    """Retorna els intents d'una partida per ordre, amb la cançó enviada (RF-16).
+
+    Per als salts, `titol` i `artista` són None.
+    """
+    return connexio.execute(
+        "SELECT i.numero, i.tipus, i.correcte, c.titol, c.artista "
+        "FROM intent i LEFT JOIN canco c ON c.id = i.canco_resposta_id "
+        "WHERE i.partida_id = ? ORDER BY i.numero",
+        (partida_id,),
+    ).fetchall()
+
+
 def inicialitzar(ruta=RUTA_BD):
     """Crea la carpeta i el fitxer de la base de dades si no existeixen (RNF-02).
 

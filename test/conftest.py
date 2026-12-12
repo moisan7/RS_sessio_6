@@ -1,5 +1,6 @@
 """Configuració i fixtures compartides pels tests de Song in a Second."""
 
+import random
 import sys
 from pathlib import Path
 
@@ -54,3 +55,57 @@ def escriure_csv(tmp_path):
         return ruta
 
     return _escriure
+
+
+@pytest.fixture
+def app(ruta_bd, carpeta_audio, escriure_csv):
+    """Aplicació Flask amb el catàleg de prova i un generador aleatori fix."""
+    import cataleg
+    from app import create_app
+
+    cataleg.carregar_cataleg(ruta_bd, escriure_csv(), carpeta_audio)
+    return create_app(
+        {
+            "TESTING": True,
+            "BASE_DADES": ruta_bd,
+            "CARPETA_AUDIO": carpeta_audio,
+            "RNG": random.Random(1),
+        }
+    )
+
+
+@pytest.fixture
+def client(app):
+    """Client HTTP de prova de l'aplicació."""
+    return app.test_client()
+
+
+@pytest.fixture
+def nova_partida(app):
+    """Crea una partida directament a la BD i en retorna l'ID.
+
+    `intents` és una llista de tuples `(tipus, canco_resposta_id)`; els
+    intents es numeren a partir d'1 i són correctes si la resposta és la solució.
+    Permet preparar qualsevol estat sense passar per l'API.
+    """
+    import db
+
+    def _crear(canco_id=3, intents=(), estat="en_curs", punts=0):
+        connexio = db.connectar(app.config["BASE_DADES"])
+        partida_id = db.crear_partida(connexio, canco_id, "2026-12-12T10:00:00")
+        with connexio:
+            for numero, (tipus, resposta) in enumerate(intents, start=1):
+                connexio.execute(
+                    "INSERT INTO intent "
+                    "(partida_id, numero, tipus, canco_resposta_id, correcte) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    (partida_id, numero, tipus, resposta, int(resposta == canco_id)),
+                )
+            connexio.execute(
+                "UPDATE partida SET estat = ?, punts = ? WHERE id = ?",
+                (estat, punts, partida_id),
+            )
+        connexio.close()
+        return partida_id
+
+    return _crear
