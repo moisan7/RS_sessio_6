@@ -1,15 +1,16 @@
-# SPECIFICATIONS.md — Sistema Song in a Second (v2.0)
+# SPECIFICATIONS.md — Sistema Song in a Second (v3.0)
 
 ## 0. Historial de versions
 | Versió | Sprint | Canvis incorporats | Estat |
 |--------|--------|--------------------|-------|
 | v1.0 | Iteració 1 (MVP) | US-01..US-07; RF-01..RF-19 (catàleg amb àudio MP3 i M4A, partida, fragments d'àudio, cercador, intents, puntuació, pantalles); RNF-01..RNF-06; GS-01..GS-23; model de dades i diagrames de seqüència i d'estats. | completada |
 | v2.0 | Iteració 2 | US-08..US-10; RF-20..RF-28 (filtres per gènere, dècada, artista i nivell, pistes de pagament); RNF-07; GS-24..GS-37; RF-13, RF-14, RF-16, RF-19 i RNF-05 ampliats; `PistaUsada` al model de dades i seqüència de les pistes. | completada |
+| v3.0 | Iteració 3 | US-11, US-12; RF-29..RF-34 (fragment aleatori i mode Rewind); RNF-07 ampliat; GS-38..GS-45; atributs de mode a `Partida` i seqüència de reproducció del fragment. | en curs |
 
 ## 1. Visió General
 Song in a Second és una aplicació web de tipus quiz musical: el jugador ha d'endevinar una cançó escoltant-ne inicialment només 1 segon. Disposa de 5 intents i, a cada error o torn saltat, la durada del fragment es duplica (1 s, 2 s, 4 s, 8 s i 16 s). La puntuació depèn de l'intent en què s'encerta. Les cançons són fitxers d'àudio (MP3 o M4A) emmagatzemats localment; les seves dades es guarden en una base de dades SQLite3.
 
-La v1.0 va ser l'MVP (el nucli jugable). La v2.0 hi afegeix tres capacitats: triar el tipus de cançons de la partida amb filtres (gènere, dècada, artista i nivell de dificultat), demanar pistes a canvi de punts i actualitzar de forma automàtica una base de dades de la versió anterior.
+La v1.0 va ser l'MVP (el nucli jugable). La v2.0 hi va afegir tres capacitats: triar el tipus de cançons de la partida amb filtres (gènere, dècada, artista i nivell de dificultat), demanar pistes a canvi de punts i actualitzar de forma automàtica una base de dades de la versió anterior. La v3.0 afegeix dos modes de joc opcionals que fan més difícil el repte: el fragment aleatori (el fragment no comença al principi de la cançó) i el mode Rewind (el fragment se sent al revés).
 
 ## 2. User Stories (Històries d'Usuari)
 - US-01 [v1.0]: Com a jugador, vull començar una partida amb una cançó aleatòria del catàleg per tal d'afrontar un repte nou.
@@ -22,6 +23,8 @@ La v1.0 va ser l'MVP (el nucli jugable). La v2.0 hi afegeix tres capacitats: tri
 - US-08 [v2.0]: Com a jugador, vull filtrar les cançons per gènere, dècada i artista abans de començar per tal de jugar només amb la música que m'agrada.
 - US-09 [v2.0]: Com a jugador, vull triar un nivell de dificultat (Recopilatori, Oient fidel o B-Sides) per tal d'adaptar el repte al meu coneixement de l'artista.
 - US-10 [v2.0]: Com a jugador, vull demanar una pista (any, àlbum o artista) a canvi de punts per tal de poder avançar quan estic encallat.
+- US-11 [v3.0]: Com a jugador, vull que el fragment comenci en un punt aleatori de la cançó per tal de no dependre de la introducció.
+- US-12 [v3.0]: Com a jugador, vull escoltar el fragment al revés (mode Rewind) per tal d'afrontar un repte més difícil.
 
 ## 3. Models (Mermaid)
 
@@ -48,6 +51,9 @@ classDiagram
         +int filtre_decada
         +string filtre_artista
         +int filtre_dificultat
+        +bool fragment_aleatori
+        +float desplacament
+        +bool rewind
     }
     class PistaUsada {
         +int id
@@ -67,7 +73,7 @@ classDiagram
     Partida "1" *-- "0..3" PistaUsada : demana
     Canco "0..1" <-- "0..*" Intent : és la resposta de
 ```
-Valors: `Partida.estat` és `en_curs`, `guanyada` o `perduda`; `Intent.tipus` és `resposta` o `salt` (un `salt` no té `canco_resposta_id`); `Canco.dificultat` va d'1 a 3 (s'utilitza a partir de la v2.0); `Canco.fitxer` és el nom del fitxer d'àudio (`.mp3` o `.m4a`) dins de `media/cancons/`; `Partida.creada` és una data i hora ISO 8601; `Intent.numero` va d'1 a 5. Els quatre `Partida.filtre_*` són opcionals (nuls si el jugador no ha filtrat) i guarden els filtres de la partida; `filtre_decada` és l'any d'inici de la dècada (1970, 1980…); `PistaUsada.tipus` és `any`, `album` o `artista` i una partida no pot repetir el tipus. `Canco.dificultat` 1, 2 i 3 és el nivell Recopilatori, Oient fidel i B-Sides, respectivament.
+Valors: `Partida.estat` és `en_curs`, `guanyada` o `perduda`; `Intent.tipus` és `resposta` o `salt` (un `salt` no té `canco_resposta_id`); `Canco.dificultat` va d'1 a 3 (s'utilitza a partir de la v2.0); `Canco.fitxer` és el nom del fitxer d'àudio (`.mp3` o `.m4a`) dins de `media/cancons/`; `Partida.creada` és una data i hora ISO 8601; `Intent.numero` va d'1 a 5. Els quatre `Partida.filtre_*` són opcionals (nuls si el jugador no ha filtrat) i guarden els filtres de la partida; `filtre_decada` és l'any d'inici de la dècada (1970, 1980…); `PistaUsada.tipus` és `any`, `album` o `artista` i una partida no pot repetir el tipus. `Partida.fragment_aleatori` i `Partida.rewind` són els modes de la v3.0 (fals per defecte); `Partida.desplacament` és un nombre de 0 (inclòs) a 1 (exclòs) que fixa en crear la partida on comença el fragment i val sempre 0 si el fragment no és aleatori. `Canco.dificultat` 1, 2 i 3 és el nivell Recopilatori, Oient fidel i B-Sides, respectivament.
 
 ### 3.2 Cicle de vida d'una partida
 ```mermaid
@@ -141,6 +147,33 @@ sequenceDiagram
     end
 ```
 
+### 3.5 Seqüència de la reproducció d'un fragment
+```mermaid
+sequenceDiagram
+    actor J as Jugador
+    participant UI as Navegador (joc.js)
+    participant API as API Flask (rutes.py)
+    participant WA as Web Audio API
+
+    J->>UI: crea la partida amb «Fragment aleatori» i «Rewind»
+    UI->>API: POST /api/partides {fragment_aleatori: true, rewind: true}
+    API-->>UI: id de la partida
+    UI->>API: GET /api/partides/{id}
+    API-->>UI: durada_actual, desplacament, fragment_aleatori, rewind
+    UI->>API: GET /api/partides/{id}/audio
+    API-->>UI: fitxer d'àudio
+    UI->>WA: decodeAudioData(fitxer)
+    WA-->>UI: buffer i durada total
+    Note over UI: inici = desplacament · màx(0, durada total − 16 s)
+    alt mode Rewind
+        UI->>UI: copia el fragment [inici, inici + durada_actual] invertit
+        UI->>WA: start() del fragment invertit
+    else mode normal
+        UI->>WA: start(0, inici, durada_actual)
+    end
+    WA-->>J: se sent el fragment
+```
+
 ## 4. Requisits
 En aquest apartat, «el sistema» és Song in a Second. Els requisits es redacten amb el patró SOPHIST: *El sistema ha de <proveir a l'actor la capacitat de | ser capaç de | …> <objecte> <condicions>*.
 
@@ -152,7 +185,7 @@ En aquest apartat, «el sistema» és Song in a Second. Els requisits es redacte
 
 ### 4.2 Requisits funcionals: partida
 - RF-05 [v1.0]: El sistema ha de proveir al jugador la capacitat de crear una partida mitjançant `POST /api/partides`, que escull una cançó aleatòria del catàleg com a solució i retorna l'`id` de la partida, `estat` igual a `en_curs`, `intents_restants` igual a 5, `durada_actual` igual a 1 i `punts_possibles` igual a 1000; si el catàleg no conté cap cançó, el sistema ha de rebutjar la creació amb el codi HTTP 409 i el missatge `Error: el catàleg està buit.`
-- RF-06 [v1.0]: El sistema ha de proveir al jugador la capacitat d'obtenir l'àudio de la cançó solució d'una partida, en curs o acabada, mitjançant `GET /api/partides/<id>/audio`, sense revelar-ne el nom del fitxer i amb el tipus MIME que correspon a la seva extensió (`audio/mpeg` per a `.mp3` i `audio/mp4` per a `.m4a`), i el reproductor ha de reproduir només el fragment inicial de la durada vigent.
+- RF-06 [v1.0, ampliat a la v3.0]: El sistema ha de proveir al jugador la capacitat d'obtenir l'àudio de la cançó solució d'una partida, en curs o acabada, mitjançant `GET /api/partides/<id>/audio`, sense revelar-ne el nom del fitxer i amb el tipus MIME que correspon a la seva extensió (`audio/mpeg` per a `.mp3` i `audio/mp4` per a `.m4a`), i el reproductor ha de reproduir només el fragment de la durada vigent, que comença al principi de la cançó llevat que la partida tingui el fragment aleatori (RF-34).
 - RF-07 [v1.0]: El sistema ha de fixar la durada del fragment d'àudio de l'intent número N en 2^(N−1) segons, és a dir, 1, 2, 4, 8 i 16 segons per als intents 1 a 5.
 - RF-08 [v1.0]: El sistema ha de proveir al jugador la capacitat de cercar cançons mitjançant `GET /api/cancons?q=<text>`, que retorna com a màxim 8 cançons (`id`, `titol` i `artista`) amb el text contingut en el títol o en l'artista, sense distingir majúscules de minúscules ni accents, ordenades alfabèticament pel títol; si `q` té menys de 2 caràcters, la llista retornada és buida.
 - RF-09 [v1.0]: Quan el jugador envia mitjançant `POST /api/partides/<id>/intents` l'identificador de la cançó solució, el sistema ha de marcar la partida com a `guanyada`, assignar-li la puntuació de l'intent actual i retornar `correcte` igual a `true`, els `punts` i la cançó revelada.
@@ -162,7 +195,7 @@ En aquest apartat, «el sistema» és Song in a Second. Els requisits es redacte
 - RF-13 [v1.0, ampliat a la v2.0]: El sistema ha de calcular la puntuació d'una partida guanyada a l'intent número N amb P pistes usades com 1000 − 200·(N − 1) − 100·P punts, amb un mínim de 0; sense pistes són 1000, 800, 600, 400 i 200 punts.
 - RF-14 [v1.0, ampliat a la v2.0]: Si el jugador envia una resposta, un salt o una petició de pista a una partida que ja no està `en_curs`, el sistema ha de rebutjar l'operació amb el codi HTTP 409 i el missatge `Error: la partida ja ha acabat.`
 - RF-15 [v1.0]: Si l'identificador de partida indicat en una petició no correspon a cap partida, el sistema ha de respondre amb el codi HTTP 404 i el missatge `Error: no existeix cap partida amb ID <id>.`
-- RF-16 [v1.0, ampliat a la v2.0]: El sistema ha de proveir al jugador la capacitat de consultar una partida mitjançant `GET /api/partides/<id>`, que retorna `id`, `estat`, `punts`, `intents_restants`, `durada_actual`, `punts_possibles`, la llista d'intents fets (número, tipus, `correcte` i, si és una resposta, el títol i l'artista de la cançó enviada), els `filtres` de la partida (`genere`, `decada`, `artista` i `dificultat`, nuls si no s'han aplicat), les `pistes` demanades (`tipus` i `valor`) i les `pistes_disponibles` (els tipus que encara es poden demanar); la cançó solució (`titol`, `artista`, `album` i `any`) només s'ha d'incloure quan la partida no està `en_curs`; en aquest cas, `durada_actual` i `punts_possibles` valen `null`.
+- RF-16 [v1.0, ampliat a la v2.0]: El sistema ha de proveir al jugador la capacitat de consultar una partida mitjançant `GET /api/partides/<id>`, que retorna `id`, `estat`, `punts`, `intents_restants`, `durada_actual`, `punts_possibles`, la llista d'intents fets (número, tipus, `correcte` i, si és una resposta, el títol i l'artista de la cançó enviada), els `filtres` de la partida (`genere`, `decada`, `artista` i `dificultat`, nuls si no s'han aplicat), les `pistes` demanades (`tipus` i `valor`), les `pistes_disponibles` (els tipus que encara es poden demanar) i els modes de la v3.0 (RF-32); la cançó solució (`titol`, `artista`, `album` i `any`) només s'ha d'incloure quan la partida no està `en_curs`; en aquest cas, `durada_actual` i `punts_possibles` valen `null`.
 - RF-17 [v1.0]: Si el cos d'una resposta no conté un `canco_id` enter o la cançó enviada no existeix al catàleg, el sistema ha de rebutjar la resposta amb el codi HTTP 400 i, respectivament, el missatge `Error: cal indicar el canco_id (enter).` o `Error: no existeix cap cançó amb ID <id>.`, sense consumir cap intent.
 
 ### 4.3 Requisits funcionals: filtres i pistes (v2.0)
@@ -176,24 +209,33 @@ En aquest apartat, «el sistema» és Song in a Second. Els requisits es redacte
 - RF-27 [v2.0]: El sistema ha de mostrar a la pàgina d'inici, abans del botó «Nova partida», els filtres de gènere, dècada, artista i nivell de dificultat, carregats de `GET /api/filtres`, i ha d'avisar el jugador amb el missatge de l'API quan cap cançó coincideix amb els filtres escollits.
 - RF-28 [v2.0]: El sistema ha de mostrar a la pantalla de joc els botons de pista «Any», «Àlbum» i «Artista» amb el seu cost de 100 punts, mostrar el valor de les pistes ja demanades i deshabilitar el botó d'una pista ja demanada o no disponible.
 
-### 4.4 Requisits funcionals: interfície d'usuari
+### 4.4 Requisits funcionals: modes de joc (v3.0)
+- RF-29 [v3.0]: El sistema ha de proveir al jugador la capacitat d'activar, en crear la partida mitjançant el cos opcional de `POST /api/partides`, el mode de fragment aleatori (`fragment_aleatori` igual a `true`) i el mode Rewind (`rewind` igual a `true`), que es poden combinar entre ells i amb els filtres, i que no modifiquen ni la durada dels fragments ni la puntuació.
+- RF-30 [v3.0]: Si `fragment_aleatori` o `rewind` no és un booleà, el sistema ha de rebutjar la creació de la partida amb el codi HTTP 400 i el missatge `Error: mode invàlid (<camp>).`, sense crear cap partida; un valor nul s'interpreta com a mode desactivat.
+- RF-31 [v3.0]: Quan el mode de fragment aleatori està activat, el sistema ha de fixar en crear la partida un `desplacament` aleatori de 0 (inclòs) a 1 (exclòs) que no canvia durant la partida; si el mode no està activat, el `desplacament` val 0.
+- RF-32 [v3.0]: El sistema ha d'incloure a `GET /api/partides/<id>` els camps `fragment_aleatori`, `rewind` i `desplacament`, també mentre la partida és en curs.
+
+### 4.5 Requisits funcionals: interfície d'usuari
 - RF-18 [v1.0]: El sistema ha de mostrar a la pàgina d'inici (`GET /`) un botó «Nova partida» i, un cop creada la partida, una pantalla de joc que ha de contenir el reproductor amb una línia de temps de 5 segments (1, 2, 4, 8 i 16 s), l'indicador d'intent actual de la forma `Intent N / 5`, l'historial d'intents, un camp de cerca amb la llista de suggeriments i els botons «Saltar» i «Enviar».
 - RF-19 [v1.0, ampliat a la v2.0]: Quan la partida acaba, el sistema ha de mostrar una pantalla de resultat amb el missatge `Correcte!` o `Partida perduda`, el títol, l'artista, l'àlbum i l'any de la cançó solució, la puntuació obtinguda i un botó «Nova cançó»; si el jugador ha demanat pistes, també el nombre de pistes usades i els punts que li han costat.
 
-### 4.5 Requisits no funcionals
+- RF-33 [v3.0]: El sistema ha de mostrar a la pàgina d'inici dues caselles, «Fragment aleatori» i «Rewind», desmarcades per defecte, i enviar-ne l'estat en crear la partida.
+- RF-34 [v3.0]: El sistema ha de reproduir, en una partida amb el fragment aleatori, el fragment que comença a `desplacament · màx(0, durada total − 16)` segons (de manera que el fragment de 16 s sempre càpiga dins de la cançó) i, en una partida amb Rewind, el fragment invertit; ha de mostrar a la pantalla de joc una etiqueta per a cada mode actiu.
+
+### 4.6 Requisits no funcionals
 - RNF-01 [v1.0]: El sistema ha d'utilitzar únicament la biblioteca estàndard de Python 3.11, Flask i, per als tests, `pytest`.
 - RNF-02 [v1.0]: El sistema ha de desar totes les dades persistents en un únic fitxer SQLite3, `data/song.db`, que es crea automàticament si no existeix.
 - RNF-03 [v1.0]: Si es produeix un error en una petició a l'API, el sistema ha de respondre amb un codi HTTP 4xx i un cos JSON de la forma `{"error": "<missatge>"}`.
 - RNF-04 [v1.0]: El sistema ha de llegir `data/cataleg.csv` en codificació UTF-8, amb o sense marca BOM, i acceptar la coma o el punt i coma com a separador de camps; també ha d'escriure tots els seus textos en UTF-8.
 - RNF-05 [v1.0, ampliat a la v2.0]: Mentre una partida està `en_curs`, el sistema no ha d'incloure en cap resposta de l'API el títol, l'artista, l'àlbum, l'any ni el nom del fitxer de la cançó solució, llevat del valor de les pistes que el jugador ha demanat explícitament (RF-24); el títol i el nom del fitxer no es revelen mai amb una pista.
 - RNF-06 [v1.0]: El sistema ha de ser capaç de carregar i cercar un catàleg de com a mínim 100 cançons i de respondre a cada petició de l'API en menys de 500 ms.
-- RNF-07 [v2.0]: El sistema ha d'actualitzar automàticament en arrencar una base de dades `data/song.db` creada amb la v1.0, afegint-hi les columnes i les taules de la v2.0 sense perdre'n les cançons, les partides ni els intents.
+- RNF-07 [v2.0, ampliat a la v3.0]: El sistema ha d'actualitzar automàticament en arrencar una base de dades `data/song.db` creada amb la v1.0 o la v2.0, afegint-hi les columnes i les taules de les versions posteriors sense perdre'n les cançons, les partides, els intents ni les pistes.
 
-### 4.6 Contracte de l'API
+### 4.7 Contracte de l'API
 | Mètode i ruta | Cos | Resposta correcta | Requisits |
 |---------------|-----|-------------------|-----------|
-| `POST /api/partides` | opcional `{genere, decada, artista, dificultat}` | 201 `{id, estat, intents_restants, durada_actual, punts_possibles}` | RF-05, RF-20, RF-21, RF-22 |
-| `GET /api/partides/<id>` | — | 200 estat de la partida (amb `filtres`, `pistes` i `pistes_disponibles`) | RF-16 |
+| `POST /api/partides` | opcional `{genere, decada, artista, dificultat, fragment_aleatori, rewind}` | 201 `{id, estat, intents_restants, durada_actual, punts_possibles}` | RF-05, RF-20, RF-21, RF-22, RF-29, RF-30, RF-31 |
+| `GET /api/partides/<id>` | — | 200 estat de la partida (amb `filtres`, `pistes`, `pistes_disponibles`, `fragment_aleatori`, `rewind` i `desplacament`) | RF-16, RF-32 |
 | `GET /api/partides/<id>/audio` | — | 200 `audio/mpeg` (`.mp3`) o `audio/mp4` (`.m4a`) | RF-06 |
 | `POST /api/partides/<id>/intents` | `{canco_id}` | 200 `{correcte, estat, intents_restants, durada_actual, punts}` i `canco` si la partida ha acabat | RF-09, RF-10, RF-12, RF-17 |
 | `POST /api/partides/<id>/salts` | — | 200 `{estat, intents_restants, durada_actual, punts}` i `canco` si la partida ha acabat | RF-11, RF-12 |
@@ -513,6 +555,70 @@ Convencions: «el catàleg conté» significa que la taula de cançons té aques
   i les 2 cançons i la partida continuen existint
   i arrencar de nou l'aplicació no provoca cap error.
 
+### 5.6 Modes de joc (v3.0)
+- GS-38 [v3.0]: Crear una partida amb modes (verifica RF-29, RF-32)
+  Atès que el catàleg conté cançons
+  quan el jugador envia `POST /api/partides` amb el cos `<cos>`
+  aleshores el sistema respon 201
+  i la consulta de la partida retorna `fragment_aleatori` `<aleatori>` i `rewind` `<rewind>`.
+    Exemples:
+    | cos                                              | aleatori | rewind |
+    | (sense cos)                                      | false    | false  |
+    | {"fragment_aleatori": true}                      | true     | false  |
+    | {"rewind": true}                                 | false    | true   |
+    | {"fragment_aleatori": true, "rewind": true}      | true     | true   |
+    | {"rewind": null}                                 | false    | false  |
+    | {"rewind": true, "genere": "Disco"}              | false    | true   |
+
+- GS-39 [v3.0]: Mode invàlid (verifica RF-30, RNF-03)
+  Atès que el catàleg conté cançons
+  quan el jugador envia `POST /api/partides` amb el cos `<cos>`
+  aleshores el sistema respon 400 amb el cos `{"error": "Error: mode invàlid (<camp>)."}`
+  i no es crea cap partida.
+    Exemples:
+    | cos                              | camp             |
+    | {"rewind": "si"}                 | rewind           |
+    | {"rewind": 1}                    | rewind           |
+    | {"fragment_aleatori": "true"}    | fragment_aleatori |
+    | {"fragment_aleatori": []}        | fragment_aleatori |
+
+- GS-40 [v3.0]: Desplaçament del fragment aleatori (verifica RF-31)
+  Atès que el jugador crea partides amb i sense el mode de fragment aleatori
+  quan en consulta l'estat
+  aleshores sense el mode el `desplacament` és 0
+  i amb el mode el `desplacament` és un nombre de 0 (inclòs) a 1 (exclòs)
+  i amb moltes partides el desplaçament no és sempre el mateix.
+
+- GS-41 [v3.0]: El desplaçament no canvia durant la partida (verifica RF-31, RF-32)
+  Atès que hi ha una partida amb el fragment aleatori i amb 0 intents consumits
+  quan el jugador consulta la partida, falla un intent i la torna a consultar
+  aleshores el `desplacament` és el mateix en totes les consultes
+  i el `desplacament` és visible mentre la partida és en curs.
+
+- GS-42 [v3.0]: Els modes no canvien la puntuació (verifica RF-29, RF-13)
+  Atès que hi ha una partida amb els modes `fragment_aleatori` i `rewind` activats i 1 intent fallit consumit
+  quan el jugador consulta la partida
+  aleshores `durada_actual` és 2 i `punts_possibles` és 800
+  i quan envia com a resposta l'`id` de la cançó solució el sistema retorna `punts` 800.
+
+- GS-43 [v3.0]: Caselles de mode a la pàgina d'inici (verifica RF-33)
+  Atès que el catàleg conté cançons
+  quan el jugador obre `GET /`
+  aleshores la pàgina conté les caselles «Fragment aleatori» i «Rewind», desmarcades
+  i les caselles són abans del botó «Nova partida».
+
+- GS-44 [v3.0]: Reproducció segons el mode (verifica RF-34, RF-06)
+  Atès que el jugador ha obert la pantalla de joc
+  quan l'observa
+  aleshores hi ha una etiqueta per al mode de fragment aleatori i una altra per al mode Rewind, amagades si el mode no és actiu
+  i el reproductor calcula l'inici com `desplacament · màx(0, durada total − 16)` i inverteix el fragment si el mode Rewind és actiu.
+
+- GS-45 [v3.0]: Migració de la v2.0 a la v3.0 (verifica RNF-07)
+  Atès que existeix una `data/song.db` creada amb l'esquema de la v2.0 amb una partida i una pista
+  quan s'arrenca l'aplicació
+  aleshores la partida té els camps `fragment_aleatori`, `desplacament` i `rewind` amb els valors per defecte
+  i la partida i la pista continuen existint.
+
 ## 6. Glossari
 - **Cançó solució**: cançó que el jugador ha d'endevinar en una partida; la tria el sistema aleatòriament en crear-la.
 - **Partida en curs**: partida amb estat `en_curs`; admet respostes i salts.
@@ -525,6 +631,9 @@ Convencions: «el catàleg conté» significa que la taula de cançons té aques
 - **Suggeriment**: cançó retornada pel cercador per al text escrit pel jugador.
 - **Filtre**: restricció opcional (gènere, dècada, artista o nivell) que redueix les cançons entre les quals s'escull la solució.
 - **Nivell de dificultat**: valor d'1 a 3 de cada cançó (Recopilatori, Oient fidel, B-Sides); un filtre de nivell N inclou els nivells 1 a N.
+- **Fragment aleatori**: mode en què el fragment no comença al segon 0, sinó en un punt de la cançó fixat en crear la partida.
+- **Desplaçament**: fracció de 0 a 1 que, multiplicada pel marge disponible de la cançó, dona l'inici del fragment aleatori.
+- **Rewind**: mode en què el fragment es reprodueix invertit, de darrere cap endavant.
 - **Pista**: dada de la cançó solució (any, àlbum o artista) que el jugador pot revelar a canvi de 100 punts.
 
 ## 7. Matriu de traçabilitat
@@ -540,6 +649,8 @@ Convencions: «el catàleg conté» significa que la taula de cançons té aques
 | US-08 | RF-20, RF-21, RF-22, RF-23, RF-27 | GS-24, GS-26, GS-27, GS-28, GS-34 | 2.2, 2.3, 2.4, 2.6 |
 | US-09 | RF-20, RF-23 | GS-25, GS-28 | 2.2, 2.3, 2.4 |
 | US-10 | RF-13, RF-24, RF-25, RF-26, RF-28, RF-19 | GS-29, GS-30, GS-31, GS-32, GS-33, GS-35, GS-36 | 2.2, 2.5, 2.7 |
-| (transversal) | RNF-01..RNF-07 | GS-01, GS-12, GS-21, GS-22, GS-23, GS-37 | 1.1, 1.4, 1.10, 2.1, 2.8 |
+| US-11 | RF-29, RF-30, RF-31, RF-32, RF-33, RF-34 | GS-38, GS-39, GS-40, GS-41, GS-42, GS-43, GS-44 | 3.2, 3.3, 3.4, 3.5 |
+| US-12 | RF-29, RF-30, RF-33, RF-34 | GS-38, GS-39, GS-43, GS-44 | 3.2, 3.3, 3.4, 3.5 |
+| (transversal) | RNF-01..RNF-07 | GS-01, GS-12, GS-21, GS-22, GS-23, GS-37, GS-45 | 1.1, 1.4, 1.10, 2.1, 2.8, 3.1, 3.6 |
 
-Les tasques de la v1.0 es validen finalment a la tasca 1.10 i les de la v2.0, a la tasca 2.8.
+Les tasques de la v1.0 es validen finalment a la tasca 1.10 les de la v2.0, a la tasca 2.8 i les de la v3.0, a la tasca 3.6.
