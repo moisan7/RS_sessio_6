@@ -112,7 +112,7 @@ En aquest apartat, «el sistema» és Song in a Second. Els requisits es redacte
 
 ### 4.2 Requisits funcionals: partida
 - RF-05 [v1.0]: El sistema ha de proveir al jugador la capacitat de crear una partida mitjançant `POST /api/partides`, que escull una cançó aleatòria del catàleg com a solució i retorna l'`id` de la partida, `estat` igual a `en_curs`, `intents_restants` igual a 5, `durada_actual` igual a 1 i `punts_possibles` igual a 1000; si el catàleg no conté cap cançó, el sistema ha de rebutjar la creació amb el codi HTTP 409 i el missatge `Error: el catàleg està buit.`
-- RF-06 [v1.0]: El sistema ha de proveir al jugador la capacitat d'obtenir l'àudio de la cançó solució d'una partida en curs mitjançant `GET /api/partides/<id>/audio`, sense revelar-ne el nom del fitxer i amb el tipus MIME que correspon a la seva extensió (`audio/mpeg` per a `.mp3` i `audio/mp4` per a `.m4a`), i el reproductor ha de reproduir només el fragment inicial de la durada vigent.
+- RF-06 [v1.0]: El sistema ha de proveir al jugador la capacitat d'obtenir l'àudio de la cançó solució d'una partida, en curs o acabada, mitjançant `GET /api/partides/<id>/audio`, sense revelar-ne el nom del fitxer i amb el tipus MIME que correspon a la seva extensió (`audio/mpeg` per a `.mp3` i `audio/mp4` per a `.m4a`), i el reproductor ha de reproduir només el fragment inicial de la durada vigent.
 - RF-07 [v1.0]: El sistema ha de fixar la durada del fragment d'àudio de l'intent número N en 2^(N−1) segons, és a dir, 1, 2, 4, 8 i 16 segons per als intents 1 a 5.
 - RF-08 [v1.0]: El sistema ha de proveir al jugador la capacitat de cercar cançons mitjançant `GET /api/cancons?q=<text>`, que retorna com a màxim 8 cançons (`id`, `titol` i `artista`) amb el text contingut en el títol o en l'artista, sense distingir majúscules de minúscules ni accents, ordenades alfabèticament pel títol; si `q` té menys de 2 caràcters, la llista retornada és buida.
 - RF-09 [v1.0]: Quan el jugador envia mitjançant `POST /api/partides/<id>/intents` l'identificador de la cançó solució, el sistema ha de marcar la partida com a `guanyada`, assignar-li la puntuació de l'intent actual i retornar `correcte` igual a `true`, els `punts` i la cançó revelada.
@@ -217,11 +217,17 @@ Convencions: «el catàleg conté» significa que la taula de cançons té aques
     | 4 | 16     |
 
 - GS-15 [v1.0]: Àudio d'una partida (verifica RF-06)
-  Atès que hi ha una partida en curs
+  Atès que hi ha una partida `<estat>` la cançó solució de la qual és un fitxer `.mp3` o `.m4a`
   quan el jugador envia `GET /api/partides/<id>/audio`
   aleshores el sistema respon 200 amb el tipus `audio/mpeg` (fitxer `.mp3`) o `audio/mp4` (fitxer `.m4a`)
   i el cos és el contingut del fitxer d'àudio de la cançó solució
   i cap capçalera ni ruta de la resposta conté el títol, l'artista ni el nom del fitxer.
+    Exemples:
+    | estat   | extensió |
+    | en_curs  | .mp3     |
+    | en_curs  | .m4a     |
+    | guanyada | .mp3     |
+    | perduda  | .m4a     |
 
 - GS-03 [v1.0]: Cerca amb coincidències (verifica RF-08)
   Atès que el catàleg conté 'Bohemian Rhapsody' de 'Queen', 'Dancing Queen' d''ABBA' i 'Stayin' Alive' de 'Bee Gees'
