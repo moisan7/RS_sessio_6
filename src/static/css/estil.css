@@ -275,6 +275,27 @@ h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color
   40%, 80% { transform: translateX(6px); }
 }
 
+/* ---------- Pantalla de resultat ---------- */
+.resultat { text-align: center; padding: 2rem 1.5rem; }
+.resultat-estat { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 1.9rem; font-weight: 800; }
+.resultat.guanyada .resultat-estat { color: var(--fulla); }
+.resultat.perduda .resultat-estat { color: var(--corall); }
+.resultat-canco { margin: 1.3rem 0 0.2rem; font-size: 1.6rem; font-weight: 700; color: var(--indi); }
+.resultat-detall { margin: 0.15rem 0; color: var(--gris); }
+.resultat-punts {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.4rem 0 1rem;
+  padding: 0.5rem 1.3rem;
+  border-radius: 999px;
+  background: var(--ambre-clar);
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+.resultat audio { display: block; width: 100%; margin: 0.6rem 0 1.4rem; }
+.resultat .boto { text-decoration: none; }
+
 @media (max-width: 30rem) {
   .reproductor { flex-direction: column; align-items: stretch; }
   .boto-rodo { align-self: center; }

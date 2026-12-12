@@ -230,12 +230,14 @@ async function obrirPartida(partida) {
   await carregarAudio(partida.id);
 }
 
-function novaPartida() {
+/** Crea una partida; només reprodueix el fragment si l'ha demanat un gest del jugador. */
+function novaPartida({ reproduirAlInici = true } = {}) {
   return ambOcupat(async () => {
     estat.context ??= new AudioContext();
     const creada = await api("/api/partides", { method: "POST" });
     await obrirPartida(await api(`/api/partides/${creada.id}`));
-    await reproduir();
+    if (reproduirAlInici) await reproduir();
+    else $("estat-audio").textContent = "Prem ▶ per escoltar el primer segon.";
   });
 }
 
@@ -263,7 +265,7 @@ const cercador = crearCercador({
   },
 });
 
-$("btn-nova-partida").addEventListener("click", novaPartida);
+$("btn-nova-partida").addEventListener("click", () => novaPartida());
 $("btn-reproduir").addEventListener("click", () => (estat.font ? aturar() : reproduir()));
 $("btn-enviar").addEventListener("click", enviar);
 $("btn-saltar").addEventListener("click", saltar);
@@ -272,4 +274,10 @@ $("cerca").addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.defaultPrevented && estat.cancoEscollida) enviar();
 });
 
-reprendre();
+if (new URLSearchParams(location.search).has("nova")) {
+  // Ve del botó «Nova cançó» de la pantalla de resultat (RF-19).
+  history.replaceState(null, "", location.pathname);
+  novaPartida({ reproduirAlInici: false });
+} else {
+  reprendre();
+}

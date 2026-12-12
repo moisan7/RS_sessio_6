@@ -7,7 +7,8 @@ from datetime import datetime
 from pathlib import Path
 
 from flask import (
-    Blueprint, current_app, g, jsonify, render_template, request, send_from_directory,
+    Blueprint, current_app, g, jsonify, redirect, render_template, request,
+    send_from_directory, url_for,
 )
 
 import db
@@ -202,4 +203,24 @@ def inici():
         "inici.html",
         durades=[joc.durada_fragment(n) for n in intents],
         punts=[joc.punts_intent(n) for n in intents],
+    )
+
+
+@bp.get("/resultat/<int:partida_id>")
+def resultat(partida_id):
+    """Pantalla de resultat d'una partida acabada (RF-19).
+
+    Una partida inexistent porta a l'inici i una partida en curs, de nou al joc.
+    """
+    partida = db.obtenir_partida(connexio(), partida_id)
+    if partida is None:
+        return redirect(url_for("joc.inici"))
+    if partida["estat"] == joc.ESTAT_EN_CURS:
+        return redirect(url_for("joc.inici") + f"#partida={partida_id}")
+    return render_template(
+        "resultat.html",
+        partida=partida,
+        canco=db.obtenir_canco(connexio(), partida["canco_id"]),
+        intents_fets=len(db.intents_de_partida(connexio(), partida_id)),
+        max_intents=joc.MAX_INTENTS,
     )

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block titol %}Resultat · Song in a Second{% endblock %}
+
+{% block contingut %}
+  {# ---------- Pantalla de resultat (RF-19) ---------- #}
+  <section class="targeta resultat {{ partida['estat'] }}">
+    {% if partida['estat'] == 'guanyada' %}
+      <p class="resultat-estat">
+        <svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Correcte!
+      </p>
+      <p class="resultat-detall">Has encertat a l'intent {{ intents_fets }} de {{ max_intents }}.</p>
+    {% else %}
+      <p class="resultat-estat">
+        <svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        Partida perduda
+      </p>
+      <p class="resultat-detall">Has esgotat els {{ max_intents }} intents.</p>
+    {% endif %}
+
+    <p class="resultat-canco" id="resultat-titol">{{ canco['titol'] }}</p>
+    <p class="resultat-detall" id="resultat-artista">{{ canco['artista'] }}</p>
+    <p class="resultat-detall" id="resultat-album">{{ canco['album'] }} · {{ canco['any'] }}</p>
+
+    <p class="resultat-punts" id="resultat-punts">
+      <svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9Z" fill="currentColor"/></svg>
+      {{ partida['punts'] }} punts
+    </p>
+
+    <audio controls preload="metadata" src="{{ url_for('joc.audio_partida', partida_id=partida['id']) }}">
+      El teu navegador no admet l'element d'àudio.
+    </audio>
+
+    <a class="boto boto-principal" id="btn-nova-canco" href="{{ url_for('joc.inici', nova=1) }}">
+      <svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z" fill="currentColor"/></svg>
+      Nova cançó
+    </a>
+  </section>
+{% endblock %}
