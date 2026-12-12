@@ -11,7 +11,7 @@ Objectiu: Tenir una versió web jugable de punta a punta: càrrega del catàleg,
 
 - [x] Tasca 1.0: Crear el `README.md` inicial (presentació, regles del joc, instal·lació i flux SDD). — Req: lliurament de l'enunciat — Depèn de: cap
 - [x] Tasca 1.1: Crear l'esquema SQLite (`src/esquema.sql`) i el mòdul `src/db.py` (connexió, creació de `data/song.db` si no existeix), amb tests. — Req: RF-01, RNF-02 — Depèn de: 1.0
-- [ ] Tasca 1.2: Implementar els models (`src/models.py`) i el carregador de catàleg `src/cataleg.py` (comandament `carregar`, validació del CSV), amb tests. — Req: RF-02, RF-03, RF-04, RNF-04, GS-16, GS-17, GS-20 — Depèn de: 1.1
+- [x] Tasca 1.2: Implementar els models (`src/models.py`) i el carregador de catàleg `src/cataleg.py` (comandament `carregar`, validació del CSV), amb tests. — Req: RF-02, RF-03, RF-04, RNF-04, GS-16, GS-17, GS-20 — Depèn de: 1.1
 - [ ] Tasca 1.3: Implementar les regles pures a `src/joc.py` (`durada_fragment`, `punts_intent`, `avaluar_intent`), amb tests unitaris. — Req: RF-07, RF-09, RF-10, RF-12, RF-13, GS-02, GS-06 — Depèn de: 1.1
 - [ ] Tasca 1.4: Implementar la fàbrica `create_app` (`src/app.py`) i les rutes `POST /api/partides` i `GET /api/partides/<id>`, amb errors JSON, i tests. — Req: RF-05, RF-15, RF-16, RNF-03, RNF-05, GS-01, GS-11, GS-12, GS-13 — Depèn de: 1.2, 1.3
 - [ ] Tasca 1.5: Implementar `GET /api/partides/<id>/audio` amb tests (WAV generat). — Req: RF-06, GS-15 — Depèn de: 1.4

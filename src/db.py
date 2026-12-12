@@ -22,6 +22,23 @@ def connectar(ruta=RUTA_BD):
     return connexio
 
 
+def substituir_cataleg(connexio, cancons):
+    """Substitueix totes les cançons per `cancons` en una sola transacció (RF-02).
+
+    Les partides i els intents anteriors s'esborren perquè referencien cançons
+    que ja no existeixen. Si falla algun INSERT, no es canvia res.
+    """
+    with connexio:
+        connexio.execute("DELETE FROM intent")
+        connexio.execute("DELETE FROM partida")
+        connexio.execute("DELETE FROM canco")
+        connexio.executemany(
+            "INSERT INTO canco (titol, artista, album, any, genere, dificultat, fitxer) "
+            "VALUES (:titol, :artista, :album, :any, :genere, :dificultat, :fitxer)",
+            cancons,
+        )
+
+
 def inicialitzar(ruta=RUTA_BD):
     """Crea la carpeta i el fitxer de la base de dades si no existeixen (RNF-02).
 
