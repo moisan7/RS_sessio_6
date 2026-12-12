@@ -5,7 +5,7 @@
 - Backend: Flask amb Blueprint i fàbrica `create_app(config)`.
 - Persistència: base de dades SQLite3 (`data/song.db`) amb el mòdul `sqlite3` de l'estàndard.
 - Frontend: HTML5, CSS3 i JavaScript (Vanilla) servits per Flask; l'àudio es tracta amb la Web Audio API.
-- Estructura: `src/` (codi), `test/` (tests), `data/` (dades), `media/cancons/` (MP3, fora de Git), `docs/img/` (imatges del README).
+- Estructura: `src/` (codi), `test/` (tests), `data/` (dades), `media/cancons/` (àudio MP3 o M4A, fora de Git), `docs/img/` (imatges del README).
 
 ## Comandes de Desenvolupament
 - Entorn virtual: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
@@ -44,4 +44,4 @@
 - Mai modifiquis `requirements.txt` ni el contingut de `media/cancons/`.
 - Mai ometis, esborris ni desactivis un test que falla per fer-lo passar: corregeix el codi.
 - Mai enviïs al client el títol, l'artista, l'àlbum, l'any ni el fitxer de la cançó secreta mentre la partida és en curs.
-- Mai facis commit de MP3, de `data/song.db`, de `.venv/` ni de fitxers generats (`__pycache__/`, `.pytest_cache/`).
+- Mai facis commit de fitxers d'àudio, de `data/song.db`, de `.venv/` ni de fitxers generats (`__pycache__/`, `.pytest_cache/`).

@@ -3,10 +3,10 @@
 ## 0. Historial de versions
 | Versió | Sprint | Canvis incorporats | Estat |
 |--------|--------|--------------------|-------|
-| v1.0 | Iteració 1 (MVP) | US-01..US-07; RF-01..RF-19 (catàleg, partida, fragments d'àudio, cercador, intents, puntuació, pantalles); RNF-01..RNF-06; GS-01..GS-22; model de dades i diagrames de seqüència i d'estats. | en curs |
+| v1.0 | Iteració 1 (MVP) | US-01..US-07; RF-01..RF-19 (catàleg amb àudio MP3 i M4A, partida, fragments d'àudio, cercador, intents, puntuació, pantalles); RNF-01..RNF-06; GS-01..GS-22; model de dades i diagrames de seqüència i d'estats. | en curs |
 
 ## 1. Visió General
-Song in a Second és una aplicació web de tipus quiz musical: el jugador ha d'endevinar una cançó escoltant-ne inicialment només 1 segon. Disposa de 5 intents i, a cada error o torn saltat, la durada del fragment es duplica (1 s, 2 s, 4 s, 8 s i 16 s). La puntuació depèn de l'intent en què s'encerta. Les cançons són fitxers MP3 emmagatzemats localment; les seves dades es guarden en una base de dades SQLite3.
+Song in a Second és una aplicació web de tipus quiz musical: el jugador ha d'endevinar una cançó escoltant-ne inicialment només 1 segon. Disposa de 5 intents i, a cada error o torn saltat, la durada del fragment es duplica (1 s, 2 s, 4 s, 8 s i 16 s). La puntuació depèn de l'intent en què s'encerta. Les cançons són fitxers d'àudio (MP3 o M4A) emmagatzemats localment; les seves dades es guarden en una base de dades SQLite3.
 
 Aquesta versió (v1.0) correspon a l'MVP: el nucli jugable. Els filtres, les dificultats i les pistes s'incorporen a la v2.0.
 
@@ -53,7 +53,7 @@ classDiagram
     Partida "1" *-- "0..5" Intent : registra
     Canco "0..1" <-- "0..*" Intent : és la resposta de
 ```
-Valors: `Partida.estat` és `en_curs`, `guanyada` o `perduda`; `Intent.tipus` és `resposta` o `salt` (un `salt` no té `canco_resposta_id`); `Canco.dificultat` va d'1 a 3 (s'utilitza a partir de la v2.0); `Canco.fitxer` és el nom del MP3 dins de `media/cancons/`; `Partida.creada` és una data i hora ISO 8601; `Intent.numero` va d'1 a 5.
+Valors: `Partida.estat` és `en_curs`, `guanyada` o `perduda`; `Intent.tipus` és `resposta` o `salt` (un `salt` no té `canco_resposta_id`); `Canco.dificultat` va d'1 a 3 (s'utilitza a partir de la v2.0); `Canco.fitxer` és el nom del fitxer d'àudio (`.mp3` o `.m4a`) dins de `media/cancons/`; `Partida.creada` és una data i hora ISO 8601; `Intent.numero` va d'1 a 5.
 
 ### 3.2 Cicle de vida d'una partida
 ```mermaid
@@ -108,11 +108,11 @@ En aquest apartat, «el sistema» és Song in a Second. Els requisits es redacte
 - RF-01 [v1.0]: El sistema ha de guardar les cançons del catàleg (títol, artista, àlbum, any, gènere, dificultat i nom del fitxer d'àudio) en una base de dades SQLite3 local, el fitxer de la qual és `data/song.db`.
 - RF-02 [v1.0]: El sistema ha de proveir a l'administrador del catàleg la capacitat de carregar el catàleg mitjançant el comandament `python src/cataleg.py carregar`, que llegeix `data/cataleg.csv` i substitueix les cançons de la base de dades per les del fitxer, una per fila, i confirma l'operació amb el missatge `Catàleg carregat: <N> cançons.`
 - RF-03 [v1.0]: Si una fila de `data/cataleg.csv` fa referència a un fitxer d'àudio que no existeix a `media/cancons/`, el sistema ha de rebutjar la càrrega mostrant per la sortida d'errors el missatge `Error: fitxer d'àudio inexistent: <fitxer> (fila <F>).`, finalitzar amb el codi de sortida 1 i no modificar la base de dades.
-- RF-04 [v1.0]: Si una fila de `data/cataleg.csv` té un camp buit, un `any` que no és un enter o una `dificultat` fora de l'interval d'1 a 3, el sistema ha de rebutjar la càrrega mostrant per la sortida d'errors el missatge `Error: fila <F> invàlida (<camp>).`, finalitzar amb el codi de sortida 1 i no modificar la base de dades.
+- RF-04 [v1.0]: Si una fila de `data/cataleg.csv` té un camp buit, un `any` que no és un enter o una `dificultat` fora de l'interval d'1 a 3 o un `fitxer` amb una extensió diferent de `.mp3` i `.m4a`, el sistema ha de rebutjar la càrrega mostrant per la sortida d'errors el missatge `Error: fila <F> invàlida (<camp>).`, finalitzar amb el codi de sortida 1 i no modificar la base de dades.
 
 ### 4.2 Requisits funcionals: partida
 - RF-05 [v1.0]: El sistema ha de proveir al jugador la capacitat de crear una partida mitjançant `POST /api/partides`, que escull una cançó aleatòria del catàleg com a solució i retorna l'`id` de la partida, `estat` igual a `en_curs`, `intents_restants` igual a 5, `durada_actual` igual a 1 i `punts_possibles` igual a 1000.
-- RF-06 [v1.0]: El sistema ha de proveir al jugador la capacitat d'obtenir l'àudio de la cançó solució d'una partida en curs mitjançant `GET /api/partides/<id>/audio`, sense revelar-ne el nom del fitxer, i el reproductor ha de reproduir només el fragment inicial de la durada vigent.
+- RF-06 [v1.0]: El sistema ha de proveir al jugador la capacitat d'obtenir l'àudio de la cançó solució d'una partida en curs mitjançant `GET /api/partides/<id>/audio`, sense revelar-ne el nom del fitxer i amb el tipus MIME que correspon a la seva extensió (`audio/mpeg` per a `.mp3` i `audio/mp4` per a `.m4a`), i el reproductor ha de reproduir només el fragment inicial de la durada vigent.
 - RF-07 [v1.0]: El sistema ha de fixar la durada del fragment d'àudio de l'intent número N en 2^(N−1) segons, és a dir, 1, 2, 4, 8 i 16 segons per als intents 1 a 5.
 - RF-08 [v1.0]: El sistema ha de proveir al jugador la capacitat de cercar cançons mitjançant `GET /api/cancons?q=<text>`, que retorna com a màxim 8 cançons (`id`, `titol` i `artista`) amb el text contingut en el títol o en l'artista, sense distingir majúscules de minúscules ni accents, ordenades alfabèticament pel títol; si `q` té menys de 2 caràcters, la llista retornada és buida.
 - RF-09 [v1.0]: Quan el jugador envia mitjançant `POST /api/partides/<id>/intents` l'identificador de la cançó solució, el sistema ha de marcar la partida com a `guanyada`, assignar-li la puntuació de l'intent actual i retornar `correcte` igual a `true`, els `punts` i la cançó revelada.
@@ -142,7 +142,7 @@ En aquest apartat, «el sistema» és Song in a Second. Els requisits es redacte
 |---------------|-----|-------------------|-----------|
 | `POST /api/partides` | — | 201 `{id, estat, intents_restants, durada_actual, punts_possibles}` | RF-05 |
 | `GET /api/partides/<id>` | — | 200 estat de la partida | RF-16 |
-| `GET /api/partides/<id>/audio` | — | 200 `audio/mpeg` | RF-06 |
+| `GET /api/partides/<id>/audio` | — | 200 `audio/mpeg` (`.mp3`) o `audio/mp4` (`.m4a`) | RF-06 |
 | `POST /api/partides/<id>/intents` | `{canco_id}` | 200 `{correcte, estat, intents_restants, durada_actual, punts, canco}` | RF-09, RF-10, RF-12 |
 | `POST /api/partides/<id>/salts` | — | 200 `{estat, intents_restants, durada_actual, punts, canco}` | RF-11, RF-12 |
 | `GET /api/cancons?q=<text>` | — | 200 `[{id, titol, artista}]` | RF-08 |
@@ -152,7 +152,7 @@ Convencions: «el catàleg conté» significa que la taula de cançons té aques
 
 ### 5.1 Catàleg
 - GS-16 [v1.0]: Càrrega correcta del catàleg (verifica RF-01, RF-02, RNF-04)
-  Atès que `data/cataleg.csv` conté 3 cançons amb camps vàlids i els seus 3 fitxers MP3 existeixen a `media/cancons/`
+  Atès que `data/cataleg.csv` conté 3 cançons amb camps vàlids i els seus 3 fitxers d'àudio existeixen a `media/cancons/`
   quan l'administrador executa `python src/cataleg.py carregar`
   aleshores el sistema mostra `Catàleg carregat: 3 cançons.`
   i el codi de sortida és 0
@@ -177,6 +177,7 @@ Convencions: «el catàleg conté» significa que la taula de cançons té aques
     | `any` igual a `mil`                   | any       |
     | `dificultat` igual a 4                | dificultat |
     | `dificultat` igual a 0                | dificultat |
+    | `fitxer` igual a `a.wav`              | fitxer    |
 
 - GS-21 [v1.0]: Catàleg de 100 cançons (verifica RNF-06)
   Atès que el catàleg conté 100 cançons
@@ -207,8 +208,8 @@ Convencions: «el catàleg conté» significa que la taula de cançons té aques
 - GS-15 [v1.0]: Àudio d'una partida (verifica RF-06)
   Atès que hi ha una partida en curs
   quan el jugador envia `GET /api/partides/<id>/audio`
-  aleshores el sistema respon 200 amb el tipus `audio/mpeg`
-  i el cos és el contingut del fitxer MP3 de la cançó solució
+  aleshores el sistema respon 200 amb el tipus `audio/mpeg` (fitxer `.mp3`) o `audio/mp4` (fitxer `.m4a`)
+  i el cos és el contingut del fitxer d'àudio de la cançó solució
   i cap capçalera ni ruta de la resposta conté el títol, l'artista ni el nom del fitxer.
 
 - GS-03 [v1.0]: Cerca amb coincidències (verifica RF-08)

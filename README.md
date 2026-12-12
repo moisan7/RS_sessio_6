@@ -38,7 +38,7 @@ Hi ha una cançó secreta i **5 intents**. Comences escoltant-ne només **1 sego
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 
-# 2. Afegeix els MP3 a media/cancons/ i descriu-los a data/cataleg.csv
+# 2. Afegeix els fitxers d'àudio (MP3 o M4A) a media/cancons/ i descriu-los a data/cataleg.csv
 .venv/bin/python src/cataleg.py carregar
 
 # 3. Arrenca l'aplicació i obre http://127.0.0.1:5000
@@ -49,7 +49,7 @@ python3 -m venv .venv
 
 ### 🎶 Afegir cançons
 
-Els MP3 van a `media/cancons/` (la carpeta és fora de Git). Cada cançó es descriu en una fila de `data/cataleg.csv`:
+Els fitxers `.mp3` i `.m4a` van a `media/cancons/` (la carpeta és fora de Git). Cada cançó es descriu en una fila de `data/cataleg.csv`:
 
 ```csv
 titol,artista,album,any,genere,dificultat,fitxer
@@ -81,7 +81,7 @@ src/
 └── static/         CSS i JavaScript (Web Audio, cercador)
 test/               tests pytest, un per escenari Gherkin
 data/cataleg.csv    catàleg de cançons
-media/cancons/      MP3 (no es versionen)
+media/cancons/      àudio MP3 o M4A (no es versionen)
 ```
 
 ## 📐 Com s'ha construït: Spec-Driven Development
