@@ -45,7 +45,7 @@ python3 -m venv .venv
 .venv/bin/python src/app.py
 ```
 
-> 🪟 A Windows, substitueix `.venv/bin/` per `.venv\Scripts\`.
+> 🪟 A Windows, substitueix `.venv/bin/` per `.venv/Scripts/` (i `.venv/Scripts/python` per `.venv/Scripts/python.exe` si cal).
 
 ### 🎶 Afegir cançons
 

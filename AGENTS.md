@@ -8,11 +8,11 @@
 - Estructura: `src/` (codi), `test/` (tests), `data/` (dades), `media/cancons/` (àudio MP3 o M4A, fora de Git), `docs/img/` (imatges del README).
 
 ## Comandes de Desenvolupament
-- Entorn virtual: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
-- Carregar el catàleg: `.venv/bin/python src/cataleg.py carregar`
-- Executar aplicació: `.venv/bin/python src/app.py` (URL: `http://127.0.0.1:5000`)
-- Executar tots els tests: `.venv/bin/python -m pytest test`
-- Executar test únic: `.venv/bin/python -m pytest test/test_joc.py`
+- Entorn virtual (Windows): `uv venv .venv && uv pip install --python .venv/Scripts/python.exe -r requirements.txt` (alternativa: `python -m venv .venv`)
+- Carregar el catàleg: `.venv/Scripts/python src/cataleg.py carregar`
+- Executar aplicació: `.venv/Scripts/python src/app.py` (URL: `http://127.0.0.1:5000`)
+- Executar tots els tests: `.venv/Scripts/python -m pytest test`
+- Executar test únic: `.venv/Scripts/python -m pytest test/test_joc.py`
 
 ## Convencions de Codi
 - Estil: PEP8, línies de 88 caràcters com a màxim.
