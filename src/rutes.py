@@ -6,7 +6,9 @@ Aquest mòdul només tradueix HTTP; les regles són a `joc.py` i l'SQL a `db.py`
 from datetime import datetime
 from pathlib import Path
 
-from flask import Blueprint, current_app, g, jsonify, request, send_from_directory
+from flask import (
+    Blueprint, current_app, g, jsonify, render_template, request, send_from_directory,
+)
 
 import db
 import joc
@@ -190,3 +192,14 @@ def cercar_cancons():
         {"id": canco["id"], "titol": canco["titol"], "artista": canco["artista"]}
         for canco in suggeriments
     ])
+
+
+@bp.get("/")
+def inici():
+    """Pàgina d'inici amb la pantalla de joc, que el navegador mostra en crear la partida (RF-18)."""
+    intents = range(1, joc.MAX_INTENTS + 1)
+    return render_template(
+        "inici.html",
+        durades=[joc.durada_fragment(n) for n in intents],
+        punts=[joc.punts_intent(n) for n in intents],
+    )

@@ -1,0 +1,65 @@
+"""Tests de les pantalles HTML: pàgina d'inici i pantalla de joc (GS-18, RF-18)."""
+
+import re
+
+import pytest
+
+
+@pytest.fixture
+def pagina(client):
+    resposta = client.get("/")
+    assert resposta.status_code == 200
+    return resposta.get_data(as_text=True)
+
+
+def test_gs_18_la_pagina_d_inici_te_el_boto_nova_partida(pagina):
+    """GS-18 (RF-18): la pàgina d'inici ofereix el botó «Nova partida»."""
+    assert 'id="btn-nova-partida"' in pagina
+    assert "Nova partida" in pagina
+
+
+def test_gs_18_la_pantalla_de_joc_te_el_reproductor_de_cinc_segments(pagina):
+    """GS-18 (RF-18): la línia de temps té els segments d'1, 2, 4, 8 i 16 s."""
+    assert 'id="btn-reproduir"' in pagina
+    durades = re.findall(r'class="segment[^"]*" data-durada="(\d+)"', pagina)
+    assert durades == ["1", "2", "4", "8", "16"]
+
+
+def test_gs_18_l_indicador_d_intent_comença_a_intent_1_de_5(pagina):
+    """GS-18 (RF-18): l'indicador mostra `Intent 1 / 5`."""
+    assert re.search(r'id="indicador-intent">\s*Intent 1 / 5\s*<', pagina)
+
+
+def test_gs_18_la_pantalla_de_joc_te_historial_cerca_i_botons(pagina):
+    """GS-18 (RF-18): historial, camp de cerca i botons «Saltar» i «Enviar»."""
+    assert 'id="historial"' in pagina
+    assert 'id="cerca"' in pagina
+    assert 'id="suggeriments"' in pagina
+    assert re.search(r'id="btn-saltar".*?Saltar', pagina, re.S)
+    assert re.search(r'id="btn-enviar".*?Enviar', pagina, re.S)
+
+
+def test_la_pagina_mostra_els_punts_de_cada_intent(pagina):
+    """RF-13, RF-18: la presentació llista 1 s a 1000 punts fins a 16 s a 200."""
+    for durada, punts in [(1, 1000), (2, 800), (4, 600), (8, 400), (16, 200)]:
+        assert re.search(rf"{durada} s</span><span[^>]*>{punts}<", pagina)
+
+
+def test_la_pantalla_de_joc_comença_amagada(pagina):
+    """RF-18: la pantalla de joc només es mostra quan es crea la partida."""
+    assert re.search(r'<section id="pantalla-joc"[^>]*\bhidden\b', pagina)
+
+
+@pytest.mark.parametrize("ruta", ["css/estil.css", "js/joc.js", "js/cercador.js"])
+def test_els_recursos_estatics_es_serveixen(client, ruta):
+    """RF-18: l'estil i el JavaScript de la pantalla de joc estan disponibles."""
+    assert client.get(f"/static/{ruta}").status_code == 200
+
+
+def test_la_pagina_no_depen_de_recursos_externs(pagina, client):
+    """RNF-01: l'aplicació funciona sense connexió; no es carrega res d'altres hosts."""
+    css = client.get("/static/css/estil.css").get_data(as_text=True)
+    js = client.get("/static/js/joc.js").get_data(as_text=True)
+    for text in (pagina, css, js):
+        assert not re.search(r'(src|href)="https?://', text)
+        assert "url(http" not in text

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block capcalera %}
+  <div class="punts-possibles" id="caixa-punts" hidden>
+    <svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9Z" fill="currentColor"/></svg>
+    <span id="punts-possibles">1000</span> pts
+  </div>
+{% endblock %}
+
+{% block contingut %}
+  {# ---------- Pantalla d'inici (RF-18) ---------- #}
+  <section id="pantalla-inici" class="targeta presentacio">
+    <h1>Endevina la cançó en <em>1 segon</em></h1>
+    <p>Tens <strong>5 intents</strong>. Cada error o torn saltat <strong>duplica</strong> el fragment: com abans l'encertis, més punts.</p>
+    <ul class="regles" aria-label="Fragments i punts">
+      {% for durada in durades %}
+        <li><span class="regla-durada">{{ durada }} s</span><span class="regla-punts">{{ punts[loop.index0] }}</span></li>
+      {% endfor %}
+    </ul>
+    <button type="button" id="btn-nova-partida" class="boto boto-principal">
+      <svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z" fill="currentColor"/></svg>
+      Nova partida
+    </button>
+  </section>
+
+  {# ---------- Pantalla de joc (RF-18) ---------- #}
+  <section id="pantalla-joc" class="joc" hidden>
+    <div class="targeta intents">
+      <h2 id="indicador-intent">Intent 1 / {{ durades|length }}</h2>
+      <ol id="punts-intents" class="punts-intents" aria-hidden="true">
+        {% for durada in durades %}<li class="{{ 'actual' if loop.first else 'pendent' }}"></li>{% endfor %}
+      </ol>
+    </div>
+
+    <div class="targeta reproductor">
+      <button type="button" id="btn-reproduir" class="boto-rodo" aria-label="Reproduir el fragment" disabled>
+        <svg class="icona icona-gran" viewBox="0 0 24 24" aria-hidden="true"><path id="icona-reproduir" d="M8 5v14l11-7Z" fill="currentColor"/></svg>
+      </button>
+      <div class="temps">
+        <div id="linia-temps" class="linia-temps" role="img" aria-label="Línia de temps dels fragments">
+          {% for durada in durades %}
+            <span class="segment{{ ' obert' if loop.first }}" data-durada="{{ durada }}" style="flex-grow: {{ 1 if loop.index0 < 2 else 2 ** (loop.index0 - 1) }}"></span>
+          {% endfor %}
+          <span id="cursor" class="cursor"></span>
+        </div>
+        <div class="etiquetes">
+          {% for durada in durades %}
+            <span style="flex-grow: {{ 1 if loop.index0 < 2 else 2 ** (loop.index0 - 1) }}">{{ durada }}s</span>
+          {% endfor %}
+        </div>
+        <p id="estat-audio" class="estat-audio" aria-live="polite">Carregant l'àudio…</p>
+      </div>
+    </div>
+
+    <div class="targeta historial-targeta">
+      <h3>Els teus intents</h3>
+      <ul id="historial" class="historial">
+        <li class="buit">Encara no has provat cap cançó.</li>
+      </ul>
+    </div>
+
+    <div class="targeta resposta">
+      <label for="cerca">Quina cançó és?</label>
+      <div class="cerca">
+        <svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="cerca" type="text" autocomplete="off" placeholder="Escriu un títol o un artista"
+               role="combobox" aria-expanded="false" aria-controls="suggeriments" aria-autocomplete="list">
+        <ul id="suggeriments" class="suggeriments" role="listbox" hidden></ul>
+      </div>
+      <div class="accions">
+        <button type="button" id="btn-saltar" class="boto boto-saltar">
+          <svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l9-7Zm10 0h3v14h-3Z" fill="currentColor"/></svg>
+          Saltar <span id="seguent-durada" class="seguent"></span>
+        </button>
+        <button type="button" id="btn-enviar" class="boto boto-enviar" disabled>
+          <svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-8-8 18-2-8Z" fill="currentColor"/></svg>
+          Enviar
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div id="avis" class="avis" role="status" aria-live="polite" hidden></div>
+{% endblock %}
+
+{% block scripts %}
+  <script type="module" src="{{ url_for('static', filename='js/joc.js') }}"></script>
+{% endblock %}

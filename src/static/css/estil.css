@@ -1,0 +1,286 @@
+/* Song in a Second — estils de l'aplicació.
+   Paleta de l'esbós de la proposta: indi, corall, verd blau i ambre. */
+
+:root {
+  --tinta: #1f1b3a;
+  --indi: #3b2f8f;
+  --indi-clar: #ece9fb;
+  --corall: #f25c54;
+  --corall-clar: #fde8e6;
+  --verd-blau: #0fa3a3;
+  --verd-blau-clar: #ddf4f3;
+  --ambre: #f5a623;
+  --ambre-clar: #fef1d8;
+  --fulla: #2ea866;
+  --boira: #f5f4fa;
+  --linia: #cfcbe6;
+  --gris: #6b6886;
+  --radi: 14px;
+  --ombra: 0 6px 20px rgba(31, 27, 58, 0.08);
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  color: var(--tinta);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--boira);
+  line-height: 1.45;
+}
+
+/* ---------- Capçalera i peu ---------- */
+.capcalera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem clamp(1rem, 4vw, 2.5rem);
+  background: var(--indi);
+  color: #fff;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+.punts-possibles {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: var(--ambre);
+  color: var(--tinta);
+  font-weight: 700;
+}
+.peu {
+  margin-top: auto;
+  padding: 1rem;
+  text-align: center;
+  color: var(--gris);
+  font-size: 0.8rem;
+}
+
+.contingut {
+  width: min(100%, 44rem);
+  margin: 0 auto;
+  padding: 1.5rem 1rem 1rem;
+}
+
+.icona { width: 1.2em; height: 1.2em; flex: none; }
+.icona-gran { width: 2rem; height: 2rem; }
+
+/* ---------- Targetes ---------- */
+.targeta {
+  background: #fff;
+  border-radius: var(--radi);
+  box-shadow: var(--ombra);
+  padding: 1.1rem 1.25rem;
+}
+.joc { display: grid; gap: 1rem; }
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gris); }
+
+/* ---------- Pantalla d'inici ---------- */
+.presentacio { text-align: center; padding: 2rem 1.5rem; }
+.presentacio h1 { font-size: clamp(1.7rem, 5vw, 2.4rem); color: var(--indi); }
+.presentacio em { color: var(--corall); font-style: normal; }
+.presentacio p { max-width: 32rem; margin: 0.9rem auto 1.4rem; color: var(--gris); }
+.regles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0 0 1.6rem;
+  padding: 0;
+  list-style: none;
+}
+.regles li {
+  display: grid;
+  min-width: 4.6rem;
+  border-radius: 10px;
+  overflow: hidden;
+  font-weight: 700;
+}
+.regla-durada { padding: 0.3rem 0.6rem; background: var(--verd-blau); color: #fff; }
+.regla-punts { padding: 0.3rem 0.6rem; background: var(--ambre-clar); }
+
+/* ---------- Botons ---------- */
+.boto {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.9rem;
+  padding: 0.6rem 1.3rem;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease, opacity 0.12s ease;
+}
+.boto:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+.boto:disabled { opacity: 0.45; cursor: not-allowed; }
+.boto-principal { background: var(--corall); color: #fff; font-size: 1.1rem; padding: 0.8rem 2rem; }
+.boto-saltar { background: var(--ambre); color: var(--tinta); }
+.boto-enviar { background: var(--fulla); color: #fff; }
+.seguent { font-weight: 400; font-size: 0.85em; opacity: 0.8; }
+:focus-visible { outline: 3px solid var(--indi); outline-offset: 2px; }
+
+/* ---------- Indicador d'intents ---------- */
+.intents { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.intents h2 { font-size: 1.2rem; }
+.punts-intents { display: flex; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.punts-intents li {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--linia);
+}
+.punts-intents li.actual { background: var(--verd-blau); box-shadow: 0 0 0 4px var(--verd-blau-clar); }
+.punts-intents li.fallat { background: var(--corall); }
+.punts-intents li.fallat::after { content: "✕"; }
+.punts-intents li.actual::after { content: attr(data-numero); }
+
+/* ---------- Reproductor ---------- */
+.reproductor {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  background: var(--indi-clar);
+}
+.boto-rodo {
+  width: 4.2rem;
+  height: 4.2rem;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--verd-blau);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(15, 163, 163, 0.4);
+  transition: transform 0.12s ease;
+}
+.boto-rodo:hover:not(:disabled) { transform: scale(1.06); }
+.boto-rodo:disabled { background: var(--linia); box-shadow: none; cursor: progress; }
+.temps { flex: 1; min-width: 0; }
+.linia-temps { position: relative; display: flex; gap: 3px; height: 1.3rem; }
+.segment { background: var(--linia); border-radius: 3px; transition: background 0.25s ease; }
+.segment.obert { background: var(--verd-blau); }
+.cursor {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--corall);
+  opacity: 0;
+}
+.cursor.visible { opacity: 1; }
+.etiquetes { display: flex; gap: 3px; margin-top: 0.25rem; color: var(--gris); font-size: 0.72rem; }
+.etiquetes span { text-align: right; }
+.estat-audio { margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--gris); }
+
+/* ---------- Historial ---------- */
+.historial { display: grid; gap: 0.4rem; margin: 0.6rem 0 0; padding: 0; list-style: none; }
+.historial li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 9px;
+  background: var(--corall-clar);
+  color: #9b2c26;
+}
+.historial li.salt { background: var(--boira); color: var(--gris); }
+.historial li.buit { background: transparent; color: var(--gris); padding-left: 0; }
+
+/* ---------- Cercador i accions ---------- */
+.resposta label { display: block; margin-bottom: 0.5rem; font-weight: 700; }
+.cerca { position: relative; display: flex; align-items: center; }
+.cerca > .icona { position: absolute; left: 0.8rem; color: var(--indi); }
+.cerca input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.6rem 0.9rem 0.6rem 2.6rem;
+  border: 2px solid var(--linia);
+  border-radius: 10px;
+  font: inherit;
+  background: #fff;
+  color: var(--tinta);
+}
+.cerca input:focus { border-color: var(--indi); outline: none; }
+.suggeriments {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--linia);
+  border-radius: 10px;
+  box-shadow: var(--ombra);
+  max-height: 18rem;
+  overflow-y: auto;
+}
+.suggeriments li { display: flex; flex-direction: column; padding: 0.5rem 0.7rem; border-radius: 7px; cursor: pointer; }
+.suggeriments li small { color: var(--gris); }
+.suggeriments li:hover, .suggeriments li[aria-selected="true"] { background: var(--verd-blau-clar); }
+.suggeriments li.buit { cursor: default; color: var(--gris); }
+.accions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 0.9rem; }
+.accions .boto { flex: 1 1 9rem; }
+
+/* ---------- Avisos ---------- */
+.avis {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%);
+  max-width: min(92vw, 28rem);
+  padding: 0.7rem 1.2rem;
+  border-radius: 10px;
+  background: var(--tinta);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: var(--ombra);
+  animation: aparicio 0.2s ease;
+}
+.avis.error { background: var(--corall); }
+.avis.ok { background: var(--fulla); }
+@keyframes aparicio { from { opacity: 0; transform: translate(-50%, 8px); } }
+.tremolor { animation: tremolor 0.35s ease; }
+@keyframes tremolor {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+@media (max-width: 30rem) {
+  .reproductor { flex-direction: column; align-items: stretch; }
+  .boto-rodo { align-self: center; }
+  .punts-intents li { width: 1.4rem; height: 1.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titol %}Song in a Second{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%233B2F8F'/%3E%3Cpath d='M15 5v9.2a3 3 0 1 1-1.6-2.6V7.4L10 8.2' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estil.css') }}">
+</head>
+<body>
+  <header class="capcalera">
+    <a class="logo" href="{{ url_for('joc.inici') }}" aria-label="Song in a Second, pàgina d'inici">
+      <svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3Zm11-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Song in a Second</span>
+    </a>
+    {% block capcalera %}{% endblock %}
+  </header>
+
+  <main class="contingut">
+    {% block contingut %}{% endblock %}
+  </main>
+
+  <footer class="peu">Pràctica de Requisits del Software · UAB · Grup SSD_422_1</footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
