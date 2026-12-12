@@ -108,7 +108,7 @@ flowchart LR
 
 | Versió | Iteració | Contingut | Estat |
 |:------:|----------|-----------|:-----:|
-| v1.0 | 1 · MVP | Catàleg, partida, fragments, cercador, intents, puntuació, resultat | 🚧 |
+| v1.0 | 1 · MVP | Catàleg, partida, fragments, cercador, intents, puntuació, resultat | ✅ |
 | v2.0 | 2 | Filtres, dificultats per artista i pistes amb penalització | ⏳ |
 | v3.0 | 3 (opcional) | Fragment aleatori i mode Rewind | ⏳ |
 
