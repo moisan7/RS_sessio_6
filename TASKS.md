@@ -19,4 +19,4 @@ Objectiu: Tenir una versió web jugable de punta a punta: càrrega del catàleg,
 - [x] Tasca 1.7: Implementar `GET /api/cancons?q=` (cerca sense majúscules ni accents, màxim 8 resultats), amb tests. — Req: RF-08, GS-03, GS-04 — Depèn de: 1.2
 - [x] Tasca 1.8: Crear la pàgina d'inici i la pantalla de joc (plantilles, `estil.css`, `joc.js` amb Web Audio i `cercador.js`), amb tests de plantilla. — Req: RF-18, RF-06, RF-07, RF-08, GS-18 — Depèn de: 1.5, 1.6, 1.7
 - [x] Tasca 1.9: Crear la pantalla de resultat (`resultat.html`) i el seu flux de «Nova cançó», amb tests. — Req: RF-19, GS-19 — Depèn de: 1.8
-- [ ] Tasca 1.10: Completar i revisar els tests d'integració GS-01..GS-23 (incloent-hi el catàleg de 100 cançons i el format d'errors) i executar la regressió (`.venv/Scripts/python -m pytest test`). — Req: GS-01..GS-23, RNF-01..RNF-06 — Depèn de: 1.9
+- [x] Tasca 1.10: Completar i revisar els tests d'integració GS-01..GS-23 (incloent-hi el catàleg de 100 cançons i el format d'errors) i executar la regressió (`.venv/Scripts/python -m pytest test`). — Req: GS-01..GS-23, RNF-01..RNF-06 — Depèn de: 1.9

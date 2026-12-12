@@ -19,6 +19,21 @@ def _saltar(client, partida_id):
     return client.post(f"/api/partides/{partida_id}/salts")
 
 
+def test_gs_05_encert_al_primer_intent(client, nova_partida):
+    """GS-05 (RF-09, RF-13): encertar sense errors dona 1000 punts i revela la cançó."""
+    partida_id = nova_partida()
+
+    cos = _enviar(client, partida_id, SOLUCIO).get_json()
+
+    assert cos["correcte"] is True
+    assert cos["estat"] == "guanyada"
+    assert cos["punts"] == 1000
+    assert cos["canco"] == {
+        "titol": "Stayin' Alive", "artista": "Bee Gees",
+        "album": "Saturday Night Fever", "any": 1977,
+    }
+
+
 @pytest.mark.parametrize("fallits, punts", [(0, 1000), (1, 800), (2, 600), (3, 400), (4, 200)])
 def test_gs_06_puntuacio_segons_l_intent_de_l_encert(client, nova_partida, fallits, punts):
     """GS-05, GS-06 (RF-09, RF-13): l'encert guanya amb 1000 - 200 per error."""
