@@ -20,7 +20,13 @@ CREATE TABLE IF NOT EXISTS partida (
     estat     TEXT    NOT NULL DEFAULT 'en_curs'
               CHECK (estat IN ('en_curs', 'guanyada', 'perduda')),
     punts     INTEGER NOT NULL DEFAULT 0 CHECK (punts >= 0),
-    creada    TEXT    NOT NULL
+    creada    TEXT    NOT NULL,
+    -- Filtres de la partida (v2.0, RF-20); nuls si no s'han aplicat.
+    -- Si es canvien, cal reflectir-ho a COLUMNES_V2 de db.py (migració, RNF-07).
+    filtre_genere      TEXT,
+    filtre_decada      INTEGER,
+    filtre_artista     TEXT,
+    filtre_dificultat  INTEGER CHECK (filtre_dificultat BETWEEN 1 AND 3)
 );
 
 -- Intents d'una partida: com a màxim 5, numerats a partir d'1.
@@ -34,4 +40,13 @@ CREATE TABLE IF NOT EXISTS intent (
     correcte           INTEGER NOT NULL DEFAULT 0 CHECK (correcte IN (0, 1)),
     UNIQUE (partida_id, numero),
     CHECK ((tipus = 'resposta') = (canco_resposta_id IS NOT NULL))
+);
+
+-- Pistes que el jugador ha demanat en una partida (v2.0, RF-24).
+-- Cada tipus es pot demanar una sola vegada per partida.
+CREATE TABLE IF NOT EXISTS pista_usada (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    partida_id  INTEGER NOT NULL REFERENCES partida (id),
+    tipus       TEXT    NOT NULL CHECK (tipus IN ('any', 'album', 'artista')),
+    UNIQUE (partida_id, tipus)
 );

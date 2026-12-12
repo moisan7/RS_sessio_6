@@ -15,8 +15,8 @@ CAPCALERA_CSV = "titol,artista,album,any,genere,dificultat,fitxer"
 # Cançons de prova: (titol, artista, album, any, genere, dificultat, fitxer).
 CANCONS_PROVA = [
     ("Bohemian Rhapsody", "Queen", "A Night at the Opera", 1975, "Rock", 1, "br.mp3"),
-    ("Dancing Queen", "ABBA", "Arrival", 1976, "Disco", 1, "dq.m4a"),
-    ("Stayin' Alive", "Bee Gees", "Saturday Night Fever", 1977, "Disco", 2, "sa.mp3"),
+    ("Dancing Queen", "ABBA", "Arrival", 1976, "Pop", 2, "dq.m4a"),
+    ("Stayin' Alive", "Bee Gees", "Saturday Night Fever", 1977, "Disco", 3, "sa.mp3"),
 ]
 
 

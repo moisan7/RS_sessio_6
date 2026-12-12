@@ -10,6 +10,14 @@ ARREL = Path(__file__).resolve().parent.parent
 RUTA_BD = ARREL / "data" / "song.db"
 RUTA_ESQUEMA = Path(__file__).resolve().parent / "esquema.sql"
 
+# Columnes que la v2.0 afegeix a `partida`; les bases de dades de la v1.0 no les tenen.
+COLUMNES_V2 = {
+    "filtre_genere": "TEXT",
+    "filtre_decada": "INTEGER",
+    "filtre_artista": "TEXT",
+    "filtre_dificultat": "INTEGER CHECK (filtre_dificultat BETWEEN 1 AND 3)",
+}
+
 
 def connectar(ruta=RUTA_BD):
     """Obre una connexió a `ruta` amb files accessibles per nom (RF-01).
@@ -29,6 +37,7 @@ def substituir_cataleg(connexio, cancons):
     que ja no existeixen. Si falla algun INSERT, no es canvia res.
     """
     with connexio:
+        connexio.execute("DELETE FROM pista_usada")
         connexio.execute("DELETE FROM intent")
         connexio.execute("DELETE FROM partida")
         connexio.execute("DELETE FROM canco")
@@ -106,16 +115,29 @@ def desar_intent(connexio, partida_id, numero, canco_resposta_id, correcte, esta
         )
 
 
+def migrar(connexio):
+    """Afegeix a una base de dades de la v1.0 les columnes de la v2.0 (RNF-07).
+
+    És idempotent i no toca les dades: només crea les columnes que falten.
+    """
+    existents = {fila["name"] for fila in connexio.execute("PRAGMA table_info(partida)")}
+    for columna, definicio in COLUMNES_V2.items():
+        if columna not in existents:
+            connexio.execute(f"ALTER TABLE partida ADD COLUMN {columna} {definicio}")
+
+
 def inicialitzar(ruta=RUTA_BD):
     """Crea la carpeta i el fitxer de la base de dades si no existeixen (RNF-02).
 
-    Aplica l'esquema de forma idempotent: les dades existents no es toquen.
+    Aplica l'esquema i la migració de forma idempotent: les dades existents
+    no es toquen (RNF-07).
     """
     ruta = Path(ruta)
     ruta.parent.mkdir(parents=True, exist_ok=True)
     connexio = connectar(ruta)
     try:
         connexio.executescript(RUTA_ESQUEMA.read_text(encoding="utf-8"))
+        migrar(connexio)
         connexio.commit()
     finally:
         connexio.close()

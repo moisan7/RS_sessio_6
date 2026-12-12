@@ -27,7 +27,7 @@ Objectiu: Permetre triar el tipus de cançons de la partida (gènere, dècada, a
 
 ### Tasques d'Execució:
 
-- [ ] Tasca 2.1: Ampliar l'esquema (`filtre_*` a `partida`, taula `pista_usada`) amb una migració idempotent a `db.inicialitzar`, amb tests que parteixen d'una base de dades de la v1.0. — Req: RNF-07, GS-37 — Depèn de: 1.10
+- [x] Tasca 2.1: Ampliar l'esquema (`filtre_*` a `partida`, taula `pista_usada`) amb una migració idempotent a `db.inicialitzar`, amb tests que parteixen d'una base de dades de la v1.0. — Req: RNF-07, GS-37 — Depèn de: 1.10
 - [ ] Tasca 2.2: Ampliar les regles pures de `src/joc.py` (`filtrar_cancons`, validació de filtres, `punts_intent` i `avaluar_intent` amb pistes), amb tests unitaris. — Req: RF-13, RF-20, RF-22, GS-24, GS-25, GS-27, GS-33 — Depèn de: 2.1
 - [ ] Tasca 2.3: Aplicar els filtres a `POST /api/partides` i guardar-los a la partida, amb errors 409 i 400, i tests. — Req: RF-20, RF-21, RF-22, RNF-03, GS-24, GS-25, GS-26, GS-27 — Depèn de: 2.1, 2.2
 - [ ] Tasca 2.4: Implementar `GET /api/filtres`, amb tests. — Req: RF-23, GS-28 — Depèn de: 2.1
