@@ -1,0 +1,37 @@
+-- Esquema de la base de dades de Song in a Second (SPECIFICATIONS.md, apartat 3.1).
+-- Tots els CREATE són idempotents: es poden executar a cada arrencada.
+
+-- Cançons del catàleg (RF-01). `fitxer` és el nom dins de media/cancons/.
+CREATE TABLE IF NOT EXISTS canco (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    titol       TEXT    NOT NULL,
+    artista     TEXT    NOT NULL,
+    album       TEXT    NOT NULL,
+    any         INTEGER NOT NULL,
+    genere      TEXT    NOT NULL,
+    dificultat  INTEGER NOT NULL CHECK (dificultat BETWEEN 1 AND 3),
+    fitxer      TEXT    NOT NULL UNIQUE
+);
+
+-- Partides: cada partida té una cançó solució i un estat (RF-05).
+CREATE TABLE IF NOT EXISTS partida (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    canco_id  INTEGER NOT NULL REFERENCES canco (id),
+    estat     TEXT    NOT NULL DEFAULT 'en_curs'
+              CHECK (estat IN ('en_curs', 'guanyada', 'perduda')),
+    punts     INTEGER NOT NULL DEFAULT 0 CHECK (punts >= 0),
+    creada    TEXT    NOT NULL
+);
+
+-- Intents d'una partida: com a màxim 5, numerats a partir d'1.
+-- Un salt no té cançó de resposta.
+CREATE TABLE IF NOT EXISTS intent (
+    id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+    partida_id         INTEGER NOT NULL REFERENCES partida (id),
+    numero             INTEGER NOT NULL CHECK (numero BETWEEN 1 AND 5),
+    tipus              TEXT    NOT NULL CHECK (tipus IN ('resposta', 'salt')),
+    canco_resposta_id  INTEGER REFERENCES canco (id),
+    correcte           INTEGER NOT NULL DEFAULT 0 CHECK (correcte IN (0, 1)),
+    UNIQUE (partida_id, numero),
+    CHECK ((tipus = 'resposta') = (canco_resposta_id IS NOT NULL))
+);
