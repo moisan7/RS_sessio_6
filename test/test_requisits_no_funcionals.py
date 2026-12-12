@@ -139,3 +139,17 @@ def test_gs_21_les_peticions_de_la_v2_tambe_triguen_menys_de_500_ms(app_amb_100_
     assert len(filtres["artistes"]) == 7
     assert pista.status_code == 200
     assert max(temps) < LIMIT_RESPOSTA_S
+
+
+def test_gs_21_crear_una_partida_amb_modes_i_consultar_la_tambe_es_rapid(app_amb_100_cancons):
+    """GS-21 (RNF-06): amb 100 cançons, els modes de la v3.0 no frenen les peticions."""
+    client = app_amb_100_cancons.test_client()
+
+    inici = time.perf_counter()
+    creada = client.post("/api/partides", json={"fragment_aleatori": True, "rewind": True})
+    estat = client.get(f"/api/partides/{creada.get_json()['id']}")
+    temps = time.perf_counter() - inici
+
+    assert creada.status_code == 201
+    assert estat.get_json()["rewind"] is True
+    assert temps < 2 * LIMIT_RESPOSTA_S
