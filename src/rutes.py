@@ -4,14 +4,17 @@ Aquest mòdul només tradueix HTTP; les regles són a `joc.py` i l'SQL a `db.py`
 """
 
 from datetime import datetime
+from pathlib import Path
 
-from flask import Blueprint, current_app, g, jsonify
+from flask import Blueprint, current_app, g, jsonify, send_from_directory
 
 import db
 import joc
 from models import ErrorJoc
 
 bp = Blueprint("joc", __name__)
+
+TIPUS_MIME = {".mp3": "audio/mpeg", ".m4a": "audio/mp4"}
 
 
 def connexio():
@@ -100,3 +103,23 @@ def consultar_partida(partida_id):
     partida = partida_o_404(partida_id)
     intents = db.intents_de_partida(connexio(), partida_id)
     return jsonify(serialitzar_partida(partida, intents))
+
+
+@bp.get("/api/partides/<int:partida_id>/audio")
+def audio_partida(partida_id):
+    """Serveix l'àudio de la cançó solució sense revelar-ne el nom (RF-06).
+
+    No s'envia cap nom de fitxer ni cap capçalera `Content-Disposition`; el
+    reproductor del navegador només talla el fragment de la durada vigent.
+    """
+    partida = partida_o_404(partida_id)
+    solucio = db.obtenir_canco(connexio(), partida["canco_id"])
+    extensio = Path(solucio["fitxer"]).suffix.lower()
+    resposta = send_from_directory(
+        current_app.config["CARPETA_AUDIO"],
+        solucio["fitxer"],
+        mimetype=TIPUS_MIME[extensio],
+    )
+    # Flask hi afegeix `Content-Disposition: filename=...`, que delataria la cançó.
+    resposta.headers.pop("Content-Disposition", None)
+    return resposta
