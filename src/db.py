@@ -80,20 +80,25 @@ def valors_de_filtres(connexio):
     return connexio.execute("SELECT DISTINCT genere, artista, any FROM canco").fetchall()
 
 
-def crear_partida(connexio, canco_id, creada, filtres=None):
-    """Crea una partida en curs amb la cançó solució indicada (RF-05, RF-20).
+def crear_partida(connexio, canco_id, creada, filtres=None, modes=None, desplacament=0.0):
+    """Crea una partida en curs amb la cançó solució indicada (RF-05, RF-20, RF-29).
 
-    `creada` és la data i hora ISO 8601 i `filtres`, el diccionari de
-    `joc.validar_filtres` (o None). Retorna l'ID de la partida.
+    `creada` és la data i hora ISO 8601, `filtres` el diccionari de
+    `joc.validar_filtres` i `modes` el de `joc.validar_modes` (tots dos opcionals).
+    `desplacament` és l'inici del fragment aleatori (RF-31). Retorna l'ID.
     """
     filtres = filtres or {}
+    modes = modes or {}
     with connexio:
         cursor = connexio.execute(
             "INSERT INTO partida (canco_id, creada, filtre_genere, filtre_decada, "
-            "filtre_artista, filtre_dificultat) VALUES (?, ?, ?, ?, ?, ?)",
+            "filtre_artista, filtre_dificultat, fragment_aleatori, desplacament, rewind) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 canco_id, creada, filtres.get("genere"), filtres.get("decada"),
                 filtres.get("artista"), filtres.get("dificultat"),
+                int(modes.get("fragment_aleatori", False)), desplacament,
+                int(modes.get("rewind", False)),
             ),
         )
     return cursor.lastrowid

@@ -83,6 +83,9 @@ def serialitzar_partida(partida, intents):
             joc.punts_intent(consumits + 1, len(tipus_demanats)) if en_curs else None
         ),
         "filtres": filtres,
+        "fragment_aleatori": bool(partida["fragment_aleatori"]),
+        "rewind": bool(partida["rewind"]),
+        "desplacament": partida["desplacament"],
         "pistes": valors_de_pistes(solucio, tipus_demanats),
         "pistes_disponibles": (
             joc.pistes_disponibles(tipus_demanats, filtres) if en_curs else []
@@ -106,15 +109,19 @@ def serialitzar_partida(partida, intents):
 @bp.post("/api/partides")
 def crear_partida():
     """Crea una partida amb una cançó aleatòria, filtrada si cal (RF-05, RF-20..RF-22)."""
-    filtres = joc.validar_filtres(request.get_json(silent=True))
+    cos_peticio = request.get_json(silent=True)
+    filtres = joc.validar_filtres(cos_peticio)
+    modes = joc.validar_modes(cos_peticio)
     if not db.ids_cancons(connexio()):
         raise ErrorJoc("Error: el catàleg està buit.", 409)
     candidates = joc.filtrar_cancons(db.cancons_per_filtrar(connexio()), filtres)
     if not candidates:
         raise ErrorJoc("Error: cap cançó coincideix amb els filtres.", 409)
-    canco_id = current_app.config["RNG"].choice(candidates)["id"]
+    rng = current_app.config["RNG"]
+    canco_id = rng.choice(candidates)["id"]
+    desplacament = joc.desplacament_fragment(modes, rng)
     creada = datetime.now().isoformat(timespec="seconds")
-    partida_id = db.crear_partida(connexio(), canco_id, creada, filtres)
+    partida_id = db.crear_partida(connexio(), canco_id, creada, filtres, modes, desplacament)
     partida = db.obtenir_partida(connexio(), partida_id)
     cos = serialitzar_partida(partida, [])
     return jsonify({
