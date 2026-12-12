@@ -20,3 +20,18 @@ Objectiu: Tenir una versió web jugable de punta a punta: càrrega del catàleg,
 - [x] Tasca 1.8: Crear la pàgina d'inici i la pantalla de joc (plantilles, `estil.css`, `joc.js` amb Web Audio i `cercador.js`), amb tests de plantilla. — Req: RF-18, RF-06, RF-07, RF-08, GS-18 — Depèn de: 1.5, 1.6, 1.7
 - [x] Tasca 1.9: Crear la pantalla de resultat (`resultat.html`) i el seu flux de «Nova cançó», amb tests. — Req: RF-19, GS-19 — Depèn de: 1.8
 - [x] Tasca 1.10: Completar i revisar els tests d'integració GS-01..GS-23 (incloent-hi el catàleg de 100 cançons i el format d'errors) i executar la regressió (`.venv/Scripts/python -m pytest test`). — Req: GS-01..GS-23, RNF-01..RNF-06 — Depèn de: 1.9
+
+## Increment 2: Filtres, nivells de dificultat i pistes
+
+Objectiu: Permetre triar el tipus de cançons de la partida (gènere, dècada, artista i nivell de dificultat) i demanar pistes a canvi de punts, mantenint compatible la base de dades de la v1.0.
+
+### Tasques d'Execució:
+
+- [ ] Tasca 2.1: Ampliar l'esquema (`filtre_*` a `partida`, taula `pista_usada`) amb una migració idempotent a `db.inicialitzar`, amb tests que parteixen d'una base de dades de la v1.0. — Req: RNF-07, GS-37 — Depèn de: 1.10
+- [ ] Tasca 2.2: Ampliar les regles pures de `src/joc.py` (`filtrar_cancons`, validació de filtres, `punts_intent` i `avaluar_intent` amb pistes), amb tests unitaris. — Req: RF-13, RF-20, RF-22, GS-24, GS-25, GS-27, GS-33 — Depèn de: 2.1
+- [ ] Tasca 2.3: Aplicar els filtres a `POST /api/partides` i guardar-los a la partida, amb errors 409 i 400, i tests. — Req: RF-20, RF-21, RF-22, RNF-03, GS-24, GS-25, GS-26, GS-27 — Depèn de: 2.1, 2.2
+- [ ] Tasca 2.4: Implementar `GET /api/filtres`, amb tests. — Req: RF-23, GS-28 — Depèn de: 2.1
+- [ ] Tasca 2.5: Implementar `POST /api/partides/<id>/pistes` (cost, repetició, bloqueig de l'artista), ampliar `GET /api/partides/<id>` amb `filtres`, `pistes` i `pistes_disponibles`, i la puntuació amb pistes, amb tests. — Req: RF-13, RF-14, RF-15, RF-16, RF-24, RF-25, RF-26, RNF-05, GS-29, GS-30, GS-31, GS-32, GS-33 — Depèn de: 2.2, 2.3
+- [ ] Tasca 2.6: Crear els selectors de filtres a la pàgina d'inici (plantilla, CSS i `joc.js`), amb avís de filtres sense coincidències i tests de plantilla. — Req: RF-27, GS-34 — Depèn de: 2.3, 2.4
+- [ ] Tasca 2.7: Crear els botons de pista a la pantalla de joc i mostrar les pistes usades a la pantalla de resultat, amb tests de plantilla. — Req: RF-28, RF-19, GS-35, GS-36 — Depèn de: 2.5, 2.6
+- [ ] Tasca 2.8: Completar els tests d'integració GS-24..GS-37, executar la regressió completa i l'auditoria de traçabilitat. — Req: GS-01..GS-37, RNF-01..RNF-07 — Depèn de: 2.7
