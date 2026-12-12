@@ -7,7 +7,7 @@
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3B2F8F?logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-backend-0FA3A3?logo=flask&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite3-dades-F5A623?logo=sqlite&logoColor=white)
-![pytest](https://img.shields.io/badge/tests-491%20pytest-F25C54?logo=pytest&logoColor=white)
+![pytest](https://img.shields.io/badge/tests-494%20pytest-F25C54?logo=pytest&logoColor=white)
 ![SDD](https://img.shields.io/badge/m%C3%A8tode-Spec--Driven%20Development-1F1B3A)
 
 Pràctica de **Requisits del Software** · Sessió 6 · UAB · Grup `SSD_422_1`
