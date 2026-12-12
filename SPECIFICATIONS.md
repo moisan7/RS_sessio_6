@@ -186,7 +186,7 @@ Convencions: «el catàleg conté» significa que la taula de cançons té aques
 
 - GS-21 [v1.0]: Catàleg de 100 cançons (verifica RNF-06)
   Atès que el catàleg conté 100 cançons
-  quan el jugador crea una partida i cerca `a`
+  quan el jugador crea una partida i cerca `can`, que coincideix amb més de 8 cançons
   aleshores cada resposta de l'API triga menys de 500 ms
   i la cerca retorna com a màxim 8 cançons.
 
