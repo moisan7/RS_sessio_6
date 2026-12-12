@@ -179,3 +179,14 @@ def enviar_intent(partida_id):
 def saltar_torn(partida_id):
     """Consumeix un intent sense resposta (RF-11)."""
     return jsonify(registrar_intent(partida_en_curs(partida_id), None))
+
+
+@bp.get("/api/cancons")
+def cercar_cancons():
+    """Suggeriments de cançons per títol o artista (RF-08)."""
+    text = request.args.get("q", "")
+    suggeriments = joc.cercar_cancons(db.titols_i_artistes(connexio()), text)
+    return jsonify([
+        {"id": canco["id"], "titol": canco["titol"], "artista": canco["artista"]}
+        for canco in suggeriments
+    ])

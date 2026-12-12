@@ -50,6 +50,11 @@ def obtenir_canco(connexio, canco_id):
     return connexio.execute("SELECT * FROM canco WHERE id = ?", (canco_id,)).fetchone()
 
 
+def titols_i_artistes(connexio):
+    """Retorna `id`, `titol` i `artista` de totes les cançons (RF-08)."""
+    return connexio.execute("SELECT id, titol, artista FROM canco").fetchall()
+
+
 def crear_partida(connexio, canco_id, creada):
     """Crea una partida en curs amb la cançó solució indicada (RF-05).
 

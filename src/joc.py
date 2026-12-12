@@ -3,6 +3,7 @@
 Aquest mòdul no coneix ni Flask ni la base de dades (RF-07, RF-09..RF-13).
 """
 
+import unicodedata
 from dataclasses import dataclass
 
 ESTAT_EN_CURS = "en_curs"
@@ -10,6 +11,8 @@ ESTAT_GUANYADA = "guanyada"
 ESTAT_PERDUDA = "perduda"
 
 MAX_INTENTS = 5
+MAX_SUGGERIMENTS = 8
+MIN_CARACTERS_CERCA = 2
 PUNTS_MAXIMS = 1000
 PUNTS_PERDUTS_PER_INTENT = 200
 
@@ -80,3 +83,30 @@ def avaluar_intent(solucio_id, resposta_id, intents_consumits):
         intents_restants=MAX_INTENTS - numero_intent,
         durada_actual=durada_fragment(numero_intent + 1),
     )
+
+
+def normalitzar_text(text):
+    """Passa a minúscules i treu els accents per comparar textos (RF-08)."""
+    descompost = unicodedata.normalize("NFKD", text.casefold())
+    return "".join(c for c in descompost if not unicodedata.combining(c))
+
+
+def cercar_cancons(cancons, text):
+    """Retorna els suggeriments per al text escrit pel jugador (RF-08).
+
+    `cancons` és un iterable d'objectes amb `titol` i `artista`. Cerca el text
+    en qualsevol dels dos camps, sense distingir majúscules ni accents, i
+    retorna com a màxim 8 cançons ordenades pel títol. Amb menys de 2
+    caràcters (un cop eliminats els espais) no retorna res.
+    """
+    consulta = normalitzar_text(text.strip())
+    if len(consulta) < MIN_CARACTERS_CERCA:
+        return []
+    coincidents = [
+        canco
+        for canco in cancons
+        if consulta in normalitzar_text(canco["titol"])
+        or consulta in normalitzar_text(canco["artista"])
+    ]
+    coincidents.sort(key=lambda canco: normalitzar_text(canco["titol"]))
+    return coincidents[:MAX_SUGGERIMENTS]
