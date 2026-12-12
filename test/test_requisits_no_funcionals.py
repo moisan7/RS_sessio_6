@@ -114,3 +114,28 @@ def test_gs_22_els_errors_de_l_api_son_json_amb_l_unica_clau_error(client, nova_
     cos = resposta.get_json()
     assert list(cos) == ["error"]
     assert cos["error"].startswith("Error: ")
+
+
+def test_gs_21_les_peticions_de_la_v2_tambe_triguen_menys_de_500_ms(app_amb_100_cancons):
+    """GS-21 (RNF-06): filtres, llista de filtres i pistes amb 100 cançons."""
+    client = app_amb_100_cancons.test_client()
+    temps = []
+
+    def cronometrar(metode, url, **opcions):
+        inici = time.perf_counter()
+        resposta = metode(url, **opcions)
+        temps.append(time.perf_counter() - inici)
+        return resposta
+
+    filtres = cronometrar(client.get, "/api/filtres").get_json()
+    partida = cronometrar(
+        client.post, "/api/partides", json={"decada": 1980, "dificultat": 2}
+    )
+    assert partida.status_code == 201
+    partida_id = partida.get_json()["id"]
+    pista = cronometrar(client.post, f"/api/partides/{partida_id}/pistes", json={"tipus": "album"})
+    cronometrar(client.get, f"/api/partides/{partida_id}")
+
+    assert len(filtres["artistes"]) == 7
+    assert pista.status_code == 200
+    assert max(temps) < LIMIT_RESPOSTA_S

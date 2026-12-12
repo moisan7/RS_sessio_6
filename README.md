@@ -29,7 +29,11 @@ Hi ha una cançó secreta i **5 intents**. Comences escoltant-ne només **1 sego
 - ⏭️ **Saltar** consumeix un intent sense respondre, però t'allarga el fragment.
 - ❌ Si falles el cinquè intent, la partida es perd i es revela la cançó.
 
-> 🚧 Els **filtres** (gènere, dècada i artista), les **dificultats** i les **pistes** amb penalització arriben a la iteració 2 (`SPECIFICATIONS.md` v2.0).
+### 🎛️ Filtres, nivells i pistes
+
+- 🎚️ Abans de començar pots filtrar per **gènere**, **dècada** i **artista**.
+- 🏅 Tria el **nivell**: *Recopilatori* (els èxits), *Oient fidel* (afegeix cançons menys conegudes) o *B-Sides* (tot el catàleg).
+- 💡 Una **pista** (any, àlbum o artista) et costa **100 punts**; amb el filtre d'artista no es pot demanar la de l'artista.
 
 ## 🚀 Posada en marxa
 
@@ -109,7 +113,7 @@ flowchart LR
 | Versió | Iteració | Contingut | Estat |
 |:------:|----------|-----------|:-----:|
 | v1.0 | 1 · MVP | Catàleg, partida, fragments, cercador, intents, puntuació, resultat | ✅ |
-| v2.0 | 2 | Filtres, dificultats per artista i pistes amb penalització | ⏳ |
+| v2.0 | 2 | Filtres, nivells de dificultat i pistes amb penalització | ✅ |
 | v3.0 | 3 (opcional) | Fragment aleatori i mode Rewind | ⏳ |
 
 ## 👥 Autors
