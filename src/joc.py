@@ -23,6 +23,7 @@ COST_PISTA = 100
 TIPUS_PISTES = ("any", "album", "artista")
 NIVELLS = {1: "Recopilatori", 2: "Oient fidel", 3: "B-Sides"}
 CAMPS_FILTRE = ("genere", "decada", "artista", "dificultat")
+CAMPS_MODE = ("fragment_aleatori", "rewind")
 
 
 @dataclass(frozen=True)
@@ -216,3 +217,32 @@ def opcions_de_filtres(cancons):
         "artistes": ordenar(canco["artista"] for canco in cancons),
         "nivells": [{"nivell": nivell, "nom": nom} for nivell, nom in NIVELLS.items()],
     }
+
+
+def validar_modes(cos):
+    """Normalitza els modes de joc del cos de `POST /api/partides` (RF-29, RF-30).
+
+    Retorna sempre `fragment_aleatori` i `rewind` com a booleans: un mode
+    absent o nul és desactivat. Llança `ErrorJoc` (400) si un valor no és un
+    booleà.
+    """
+    modes = dict.fromkeys(CAMPS_MODE, False)
+    if not isinstance(cos, dict):
+        return modes
+    for camp in CAMPS_MODE:
+        valor = cos.get(camp)
+        if valor is None:
+            continue
+        if not isinstance(valor, bool):
+            raise ErrorJoc(f"Error: mode invàlid ({camp}).", 400)
+        modes[camp] = valor
+    return modes
+
+
+def desplacament_fragment(modes, rng):
+    """Desplaçament de l'inici del fragment, de 0 (inclòs) a 1 (exclòs) (RF-31).
+
+    Només és aleatori amb el mode de fragment aleatori; si no, és 0. `rng` és
+    un `random.Random`, de manera que els tests són deterministes.
+    """
+    return rng.random() if modes["fragment_aleatori"] else 0.0

@@ -1,4 +1,6 @@
-"""Tests unitaris de les regles de la v2.0: filtres, nivells i pistes (RF-13, RF-20..RF-25)."""
+"""Tests unitaris de les regles de les v2.0 i v3.0: filtres, pistes i modes (RF-13, RF-20..RF-31)."""
+
+import random
 
 import pytest
 
@@ -132,3 +134,64 @@ def test_gs_31_amb_filtre_d_artista_no_hi_ha_pista_d_artista():
     """RF-25: l'artista ja es coneix, així que la pista no s'ofereix."""
     filtres = {**dict.fromkeys(joc.CAMPS_FILTRE), "artista": "Queen"}
     assert joc.pistes_disponibles([], filtres) == ["any", "album"]
+
+
+@pytest.mark.parametrize(
+    "cos, aleatori, rewind",
+    [
+        (None, False, False),
+        ({}, False, False),
+        ([], False, False),
+        ({"fragment_aleatori": True}, True, False),
+        ({"rewind": True}, False, True),
+        ({"fragment_aleatori": True, "rewind": True}, True, True),
+        ({"rewind": None, "fragment_aleatori": False}, False, False),
+        ({"rewind": True, "genere": "Disco"}, False, True),
+    ],
+)
+def test_gs_38_els_modes_es_normalitzen_a_booleans(cos, aleatori, rewind):
+    """GS-38 (RF-29): un mode absent o nul és desactivat; els altres camps s'ignoren."""
+    assert joc.validar_modes(cos) == {"fragment_aleatori": aleatori, "rewind": rewind}
+
+
+@pytest.mark.parametrize(
+    "cos, camp",
+    [
+        ({"rewind": "si"}, "rewind"),
+        ({"rewind": 1}, "rewind"),
+        ({"rewind": 0}, "rewind"),
+        ({"fragment_aleatori": "true"}, "fragment_aleatori"),
+        ({"fragment_aleatori": []}, "fragment_aleatori"),
+    ],
+)
+def test_gs_39_un_mode_que_no_es_boolea_es_rebutja(cos, camp):
+    """GS-39 (RF-30): 400 amb el nom del camp invàlid (1 i 0 no són booleans)."""
+    with pytest.raises(ErrorJoc) as error:
+        joc.validar_modes(cos)
+    assert (error.value.codi, error.value.missatge) == (400, f"Error: mode invàlid ({camp}).")
+
+
+def test_gs_40_sense_el_mode_aleatori_el_desplacament_es_zero():
+    """GS-40 (RF-31): el fragment comença al principi."""
+    rng = random.Random(1)
+    modes = {"fragment_aleatori": False, "rewind": True}
+
+    assert joc.desplacament_fragment(modes, rng) == 0.0
+
+
+def test_gs_40_amb_el_mode_aleatori_el_desplacament_es_a_l_interval_mig_obert():
+    """GS-40 (RF-31): 0 ≤ desplaçament < 1 i no sempre el mateix."""
+    rng = random.Random(3)
+    modes = {"fragment_aleatori": True, "rewind": False}
+
+    valors = [joc.desplacament_fragment(modes, rng) for _ in range(200)]
+
+    assert all(0 <= valor < 1 for valor in valors)
+    assert len(set(valors)) > 100
+
+
+def test_gs_40_el_desplacament_depen_nomes_del_generador_injectat():
+    """GS-40 (RF-31): amb la mateixa llavor, el mateix desplaçament."""
+    modes = {"fragment_aleatori": True, "rewind": False}
+
+    assert joc.desplacament_fragment(modes, random.Random(5)) == joc.desplacament_fragment(modes, random.Random(5))
