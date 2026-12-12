@@ -7,7 +7,7 @@
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3B2F8F?logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-backend-0FA3A3?logo=flask&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite3-dades-F5A623?logo=sqlite&logoColor=white)
-![pytest](https://img.shields.io/badge/tests-460%20pytest-F25C54?logo=pytest&logoColor=white)
+![pytest](https://img.shields.io/badge/tests-490%20pytest-F25C54?logo=pytest&logoColor=white)
 ![SDD](https://img.shields.io/badge/m%C3%A8tode-Spec--Driven%20Development-1F1B3A)
 
 Pràctica de **Requisits del Software** · Sessió 6 · UAB · Grup `SSD_422_1`
@@ -90,7 +90,7 @@ titol,artista,album,any,genere,dificultat,fitxer
 Bohemian Rhapsody,Queen,A Night at the Opera,1975,Rock,1,bohemian_rhapsody.mp3
 ```
 
-`dificultat` és el nivell de l'artista per a l'oient: 1 *Recopilatori*, 2 *Oient fidel*, 3 *B-Sides*. El fitxer pot portar BOM i separar els camps amb comes o punts i coma. Si falta un fitxer o una dada és invàlida, la càrrega es rebutja i la base de dades no canvia.
+`dificultat` és el nivell de l'artista per a l'oient: 1 *Recopilatori*, 2 *Oient fidel*, 3 *B-Sides*. Una cançó pot tenir diversos gèneres separats per ` / ` (per exemple, `Funk / Soul`) i surt a cadascun d'ells als filtres. El fitxer pot portar BOM i separar els camps amb comes o punts i coma. Si falta un fitxer o una dada és invàlida, la càrrega es rebutja i la base de dades no canvia.
 
 ## 🧪 Tests
 
@@ -114,7 +114,8 @@ src/
 ├── templates/      pantalles HTML
 └── static/         CSS i JavaScript (Web Audio, cercador)
 test/               tests pytest, un o més per escenari Gherkin
-data/cataleg.csv    catàleg de cançons
+data/cataleg.csv    catàleg de cançons (92, generat amb tools/construir_cataleg.py)
+tools/              eina que genera el catàleg des del full del grup i els àudios
 media/cancons/      àudio MP3 o M4A (no es versionen)
 docs/img/           captures d'aquest README
 ```
@@ -200,6 +201,7 @@ Cada tasca és un commit (`feat(T2.5): …`), els canvis d'especificació van en
 | v1.0 | 1 · MVP | Catàleg, partida, fragments, cercador, intents, puntuació, resultat | ✅ |
 | v2.0 | 2 | Filtres, nivells de dificultat i pistes amb penalització | ✅ |
 | v3.0 | 3 | Fragment aleatori i mode Rewind | ✅ |
+| v3.1 | 4 | Catàleg real de 92 cançons i cançons amb diversos gèneres | ✅ |
 
 ## 👥 Autors
 

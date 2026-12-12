@@ -21,6 +21,8 @@ CATALEG
 - Els fitxers d'audio (.mp3 o .m4a) han d'estar a la carpeta media/cancons/.
 - Les cancons es descriuen a data/cataleg.csv
   (columnes: titol,artista,album,any,genere,dificultat,fitxer).
+  Una canco pot tenir diversos generes separats per " / " (p. ex. "Funk / Soul").
+  Aquest fitxer es genera amb:  .venv\Scripts\python tools\construir_cataleg.py
 - Carrega el cataleg a la base de dades (data/song.db, es crea sola):
 
     Windows:       .venv\Scripts\python src\cataleg.py carregar
