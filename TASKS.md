@@ -35,3 +35,16 @@ Objectiu: Permetre triar el tipus de cançons de la partida (gènere, dècada, a
 - [x] Tasca 2.6: Crear els selectors de filtres a la pàgina d'inici (plantilla, CSS i `joc.js`), amb avís de filtres sense coincidències i tests de plantilla. — Req: RF-27, GS-34 — Depèn de: 2.3, 2.4
 - [x] Tasca 2.7: Crear els botons de pista a la pantalla de joc i mostrar les pistes usades a la pantalla de resultat, amb tests de plantilla. — Req: RF-28, RF-19, GS-35, GS-36 — Depèn de: 2.5, 2.6
 - [x] Tasca 2.8: Completar els tests d'integració GS-24..GS-37, executar la regressió completa i l'auditoria de traçabilitat. — Req: GS-01..GS-37, RNF-01..RNF-07 — Depèn de: 2.7
+
+## Increment 3: Fragment aleatori i mode Rewind
+
+Objectiu: Afegir dos modes de joc opcionals, el fragment que comença en un punt aleatori de la cançó i el fragment reproduït al revés, sense alterar les regles de durada ni de puntuació.
+
+### Tasques d'Execució:
+
+- [ ] Tasca 3.1: Ampliar l'esquema (`fragment_aleatori`, `desplacament` i `rewind` a `partida`) amb la migració des de la v2.0, amb tests que parteixen d'una base de dades de la v2.0. — Req: RNF-07, GS-45 — Depèn de: 2.8
+- [ ] Tasca 3.2: Ampliar `src/joc.py` amb la validació dels modes i el càlcul del desplaçament aleatori, amb tests unitaris. — Req: RF-29, RF-30, RF-31, GS-38, GS-39, GS-40 — Depèn de: 3.1
+- [ ] Tasca 3.3: Acceptar els modes a `POST /api/partides`, guardar-los i exposar-los a `GET /api/partides/<id>`, amb tests. — Req: RF-16, RF-29, RF-30, RF-31, RF-32, GS-38, GS-39, GS-40, GS-41, GS-42 — Depèn de: 3.1, 3.2
+- [ ] Tasca 3.4: Afegir les caselles «Fragment aleatori» i «Rewind» a la pàgina d'inici i enviar-les en crear la partida, amb tests de plantilla. — Req: RF-33, GS-43 — Depèn de: 3.3
+- [ ] Tasca 3.5: Reproduir el fragment amb el desplaçament i invertit segons el mode (Web Audio) i mostrar les etiquetes de mode a la pantalla de joc, amb tests de plantilla. — Req: RF-06, RF-34, GS-44 — Depèn de: 3.4
+- [ ] Tasca 3.6: Completar els tests d'integració GS-38..GS-45, executar la regressió completa i l'auditoria de traçabilitat. — Req: GS-01..GS-45, RNF-01..RNF-07 — Depèn de: 3.5
